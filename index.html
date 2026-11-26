@@ -11,7 +11,7 @@
 <style>:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);box-sizing:border-box}[hidden]{display:none!important}</style>
 </head>
 <body>
-<title>Silver Jack Trainer</title>
+<title>Jack Trainer</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
@@ -467,7 +467,7 @@ BJ.DATA = {"ups":[2,3,4,5,6,7,8,9,10,1],"edgeBasic":-0.006648,"edgeOpt":-0.00661
     const list = await ghApi("/gists?per_page=100", "GET", null, token);
     for (const g of list) if (g.files && g.files[GH.file]) { id = g.id; break; }
     if (!id) {
-      const g = await ghApi("/gists", "POST", { description: "Silver Jack Trainer: Fortschritt", public: false, files: { [GH.file]: { content: JSON.stringify(S) } } }, token);
+      const g = await ghApi("/gists", "POST", { description: "Jack Trainer: Fortschritt", public: false, files: { [GH.file]: { content: JSON.stringify(S) } } }, token);
       id = g.id;
     }
     lsSet(GH.tok, token); lsSet(GH.id, id); lsSet(GH.user, u.login);
@@ -1742,7 +1742,7 @@ BJ.DATA = {"ups":[2,3,4,5,6,7,8,9,10,1],"edgeBasic":-0.006648,"edgeOpt":-0.00661
       ${rankPanel()}${activity()}${skills()}${shoes()}
       <div class="pn col"><div class="row"><h3 class="sp">Erfolge</h3><span class="chip num">${got}/${B.ACH.length}</span></div><div class="ach">${B.ACH.map((a) => `<div class="${B.S.ach[a.id] ? "got" : ""}"><b>${a.n}</b>${a.d}</div>`).join("")}</div></div>
       ${METHOD}${B.warnStrip()}${settings()}
-      <p class="mute" style="font-size:12px;text-align:center">Silver Jack Trainer · Stand ${B.BUILD || "lokal"} · Regeln: Merkur-Blatt 410.D.036-10/25</p></div>`;
+      <p class="mute" style="font-size:12px;text-align:center">Jack Trainer · Stand ${B.BUILD || "lokal"} · Regeln: Merkur-Blatt 410.D.036-10/25</p></div>`;
     root.onclick = async (e) => {
       const s = e.target.closest("[data-s]"), a = e.target.closest("[data-a]");
       if (s) { B.S.set[s.dataset.s] = +s.dataset.v; B.save(); const y = root.scrollTop; render(root); root.scrollTop = y; return; }
@@ -1798,7 +1798,7 @@ BJ.DATA = {"ups":[2,3,4,5,6,7,8,9,10,1],"edgeBasic":-0.006648,"edgeOpt":-0.00661
     B.stopAll();
     const P = path(), nextI = P.findIndex((x) => !x.done), nx = nextI < 0 ? null : P[nextI];
     const d = B.S.days[B.dayKey()], mins = d ? d.s / 60 : 0, goal = B.S.set.goal, r = B.rankInfo(), done = P.filter((x) => x.done).length;
-    root.innerHTML = `<div class="wrap"><div><div class="eyebrow">Silver Jack Trainer</div><h1>${done === 0 ? "Von null zum Kartenzähler" : nextI < 0 ? "Einsatzbereit" : "Weiter im Lernpfad"}</h1>
+    root.innerHTML = `<div class="wrap"><div><div class="eyebrow">Jack Trainer</div><h1>${done === 0 ? "Von null zum Kartenzähler" : nextI < 0 ? "Einsatzbereit" : "Weiter im Lernpfad"}</h1>
         <p class="dim">Erst die Regeln, dann die Strategie, dann der Zählstand, zuletzt alles zusammen am Tisch.</p></div>
       <div class="grid two">
         <div class="pn hud row nw" style="gap:16px">${B.ring(mins / goal, nf(Math.floor(mins)) + "′")}<div class="col" style="gap:3px"><div class="eyebrow">Heute</div><b style="font:600 17px var(--f-disp)">${nf(Math.floor(mins))} von ${goal} Minuten</b><span class="dim" style="font-size:13.5px">Serie: ${B.streak()} ${B.streak() === 1 ? "Tag" : "Tage"} · Lernpfad ${done}/${P.length}</span></div></div>
@@ -1833,7 +1833,7 @@ BJ.DATA = {"ups":[2,3,4,5,6,7,8,9,10,1],"edgeBasic":-0.006648,"edgeOpt":-0.00661
   function gate(note) {
     B.stopAll();
     const root = $("#view"); $("#nav").classList.add("hide"); root.classList.remove("fit");
-    root.innerHTML = `<div class="wrap" style="max-width:480px;padding-top:6vh"><div><div class="eyebrow">Silver Jack Trainer</div><h1>Anmelden</h1>
+    root.innerHTML = `<div class="wrap" style="max-width:480px;padding-top:6vh"><div><div class="eyebrow">Jack Trainer</div><h1>Anmelden</h1>
         <p class="dim">Dein Fortschritt liegt als private Datei in deinem GitHub-Konto. Auf jedem Gerät meldest du dich einmal mit einem Zugriffstoken an.</p></div>
       ${note ? `<div class="fb bad">${note}</div>` : ""}
       <div class="pn hud col"><label class="eyebrow" for="ghtok">GitHub-Zugriffstoken</label>
