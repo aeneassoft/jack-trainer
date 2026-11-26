@@ -1,0 +1,1876 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#050a09">
+<style>:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);box-sizing:border-box}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Silver Jack Trainer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: Ein-Bildschirm-App. Navigation unten (Handy) bzw. links (Desktop), Inhalt scrollt im Hauptbereich.
+   Ein bewusst dunkles HUD: gruen-schwarzer Grund, Neon-Gruen als Signal, Cyan/Bernstein/Rot als Zustandsfarben. */
+:root {
+  color-scheme: dark;
+  --bg: #050a09; --bg2: #09120f; --panel: #0c1815; --panel2: #11231e;
+  --line: #1a332c; --line2: #2b5548;
+  --fg: #d9f6ec; --dim: #86ad9f; --mute: #557a6d;
+  --neon: #3dffa8; --neon-soft: #3dffa833; --glow: #3dffa855;
+  --cyan: #45dcff; --amber: #ffc34d; --red: #ff5f77; --violet: #b69cff;
+  --card: #eef6f2; --card-ink: #0a1512; --card-red: #d4233b;
+  --f-disp: "Chakra Petch", "Eurostile", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Consolas, monospace;
+  --cw: 58px;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.45;
+  overflow: hidden; touch-action: manipulation;
+  background-image:
+    radial-gradient(1200px 500px at 50% -10%, #0f2a2233, transparent 70%),
+    linear-gradient(#0d1f1a22 1px, transparent 1px), linear-gradient(90deg, #0d1f1a22 1px, transparent 1px);
+  background-size: auto, 32px 32px, 32px 32px;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, [tabindex]:focus-visible, textarea:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--f-disp); margin: 0; text-wrap: balance; letter-spacing: .02em; }
+h1 { font-size: 24px; font-weight: 700; } h2 { font-size: 18px; font-weight: 600; } h3 { font-size: 15px; font-weight: 600; }
+p { margin: 0; }
+.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.dim { color: var(--dim); } .mute { color: var(--mute); }
+.neon { color: var(--neon); } .cyan { color: var(--cyan); } .amber { color: var(--amber); } .red { color: var(--red); }
+.eyebrow { font: 600 11px var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--mute); }
+
+#app { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+#view { min-width: 0; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-block: 14px 28px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+#view.fit { overflow: hidden; padding-block: 8px 8px; }
+.wrap { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+#nav { display: flex; background: #070f0dcc; border-top: 1px solid var(--line); backdrop-filter: blur(8px);
+  padding: 4px max(6px, env(safe-area-inset-right, 0px)) 4px max(6px, env(safe-area-inset-left, 0px)); }
+#nav button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; background: none; border: 0; padding: 7px 2px 5px;
+  font: 600 10px var(--f-disp); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); border-radius: 8px; }
+#nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#nav button.on { color: var(--neon); text-shadow: 0 0 14px var(--glow); }
+#nav.hide { display: none; }
+@media (min-width: 900px) {
+  #app { grid-template-rows: minmax(0, 1fr); grid-template-columns: 92px minmax(0, 1fr); }
+  #nav { order: -1; flex-direction: column; justify-content: flex-start; gap: 6px; border-top: 0; border-right: 1px solid var(--line); padding: 18px 8px; }
+  #nav button { flex: 0; padding: 12px 2px; font-size: 10.5px; }
+  #nav.hide { display: flex; }
+  #view { padding-block: 26px 40px; }
+  :root { --cw: 74px; }
+  body { font-size: 16px; }
+}
+
+/* Bausteine */
+.pn { background: linear-gradient(180deg, var(--panel), var(--bg2)); border: 1px solid var(--line); border-radius: 10px; padding: 14px; min-width: 0; }
+.pn.hud { position: relative; border-color: var(--line2); }
+.pn.hud::before, .pn.hud::after { content: ""; position: absolute; width: 14px; height: 14px; border: 2px solid var(--neon); opacity: .7; pointer-events: none; }
+.pn.hud::before { left: -1px; top: -1px; border-right: 0; border-bottom: 0; border-radius: 10px 0 0 0; }
+.pn.hud::after { right: -1px; bottom: -1px; border-left: 0; border-top: 0; border-radius: 0 0 10px 0; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; } .row.nw { flex-wrap: nowrap; } .sp { flex: 1; min-width: 0; }
+.col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.grid.two { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 18px; border-radius: 8px;
+  border: 1px solid var(--line2); background: var(--panel2); font: 600 14px var(--f-disp); letter-spacing: .06em; text-transform: uppercase; color: var(--fg);
+  transition: transform .08s, box-shadow .15s, background .15s; user-select: none; }
+.btn:active { transform: scale(.97); }
+.btn.pri { background: linear-gradient(180deg, #2be892, #1fbf78); border-color: #6dffc0; color: #02130c; box-shadow: 0 0 18px var(--neon-soft); }
+.btn.out { background: transparent; border-color: var(--neon); color: var(--neon); }
+.btn.ghost { background: transparent; border-color: var(--line); color: var(--dim); }
+.btn.warn { border-color: var(--amber); color: var(--amber); background: #ffc34d14; }
+.btn.bad { border-color: var(--red); color: var(--red); background: #ff5f7714; }
+.btn.big { min-height: 56px; font-size: 16px; padding: 12px 22px; }
+.btn.sm { min-height: 34px; padding: 5px 12px; font-size: 12px; }
+.btn:disabled { opacity: .32; pointer-events: none; }
+.btn.wide { width: 100%; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line2); background: var(--bg2);
+  font: 500 12px var(--f-mono); color: var(--dim); min-height: 30px; }
+button.chip.on { border-color: var(--neon); color: var(--neon); background: #3dffa812; }
+.tile { background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; min-width: 0; }
+.tile .l { font: 600 10.5px var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
+.tile .v { font: 600 22px var(--f-disp); font-variant-numeric: tabular-nums; margin-top: 2px; overflow-wrap: anywhere; }
+.tile .s { font-size: 12px; color: var(--dim); }
+.bar { height: 8px; border-radius: 99px; background: #13241f; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: linear-gradient(90deg, #1fbf78, var(--neon)); border-radius: 99px; box-shadow: 0 0 10px var(--glow); transition: width .4s; }
+.bar.cy > i { background: linear-gradient(90deg, #1b9fc0, var(--cyan)); box-shadow: 0 0 10px #45dcff55; }
+.bar.am > i { background: linear-gradient(90deg, #c08a1b, var(--amber)); box-shadow: none; }
+.list { display: flex; flex-direction: column; gap: 8px; }
+.item { display: flex; gap: 12px; align-items: center; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg2); text-align: left; width: 100%; color: var(--fg); min-width: 0; }
+button.item:hover { border-color: var(--line2); background: var(--panel); }
+.item .ic { flex: none; width: 38px; height: 38px; border-radius: 8px; display: grid; place-items: center; font: 700 14px var(--f-disp); border: 1px solid var(--line2); color: var(--dim); background: var(--panel); }
+.item.done .ic { border-color: var(--neon); color: var(--neon); box-shadow: inset 0 0 12px var(--neon-soft); }
+.item.next { border-color: var(--neon); box-shadow: 0 0 0 1px var(--neon-soft), 0 0 22px #3dffa81a; }
+.item .tx { flex: 1; min-width: 0; } .item .tx b { font: 600 15px var(--f-disp); display: block; } .item .tx span { font-size: 13px; color: var(--dim); display: block; }
+.item .st { flex: none; font: 500 12px var(--f-mono); color: var(--dim); text-align: right; }
+.topbar { display: flex; align-items: center; gap: 10px; }
+.topbar .x { flex: none; width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg2); color: var(--dim); font-size: 18px; }
+.seg { display: flex; gap: 3px; flex: 1; } .seg i { flex: 1; height: 4px; border-radius: 4px; background: #13241f; } .seg i.on { background: var(--neon); box-shadow: 0 0 8px var(--glow); }
+.prose { max-width: 62ch; } .prose p + p { margin-top: 10px; } .prose ul { margin: 8px 0 0; padding-left: 20px; } .prose li + li { margin-top: 4px; }
+.prose b, .prose strong { color: var(--neon); font-weight: 600; }
+.note { border-left: 2px solid var(--amber); padding: 6px 12px; color: var(--dim); font-size: 14px; background: #ffc34d0a; border-radius: 0 6px 6px 0; }
+
+/* Karten */
+.card { flex: none; width: var(--cw); height: calc(var(--cw) * 1.42); border-radius: calc(var(--cw) * .11); background: linear-gradient(160deg, #fbfffd, var(--card));
+  color: var(--card-ink); position: relative; box-shadow: 0 2px 0 #9fb8ae, 0 6px 16px #000a; font-family: var(--f-disp); user-select: none; }
+.card.red { color: var(--card-red); }
+.card .r { position: absolute; left: 10%; top: 4%; font-weight: 700; font-size: calc(var(--cw) * .42); line-height: 1; letter-spacing: -.03em; }
+.card .s { position: absolute; left: 10%; top: 44%; font-size: calc(var(--cw) * .30); line-height: 1; }
+.card .m { position: absolute; right: 9%; bottom: 5%; font-size: calc(var(--cw) * .52); line-height: 1; opacity: .9; }
+.card.back { background: repeating-linear-gradient(45deg, #0d2a22 0 6px, #0f3a2e 6px 12px); box-shadow: inset 0 0 0 2px #3dffa866, 0 6px 16px #000a; }
+.card.back > * { display: none; }
+.card.in { animation: dealin .28s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes dealin { from { transform: translate(var(--dx, 0px), var(--dy, -60px)) rotate(8deg) scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+.hand { display: flex; align-items: flex-start; min-height: calc(var(--cw) * 1.42); }
+.hand .card + .card { margin-left: calc(var(--cw) * -0.46); }
+.hand.wide .card + .card { margin-left: 8px; }
+.tot { font: 600 13px var(--f-mono); color: var(--dim); min-height: 18px; }
+.tag { font: 600 12px var(--f-mono); text-align: center; margin-top: 4px; }
+.tag.p { color: var(--neon); } .tag.n { color: var(--red); } .tag.a { color: var(--amber); }
+@media (prefers-reduced-motion: reduce) { .card.in, .pop, .flash { animation: none !important; } .bar > i { transition: none; } }
+
+/* Overlay, Toast, Zifferntasten */
+#overlay { position: fixed; inset: 0; z-index: 50; background: #020605d9; display: grid; place-items: center;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); overflow-y: auto; }
+.modal { width: min(460px, 100%); display: flex; flex-direction: column; gap: 14px; background: var(--panel); border: 1px solid var(--line2); border-radius: 12px; padding: 18px; box-shadow: 0 0 60px #000, 0 0 40px #3dffa814; }
+.modal.widem { width: min(720px, 100%); }
+#toast { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; width: max-content; max-width: 92vw; }
+#toast div { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line2); background: #0c1815f2; font: 500 13.5px var(--f-body); animation: pop .25s both; text-align: center; }
+#toast .ok { border-color: var(--neon); color: var(--neon); } #toast .bad { border-color: var(--red); color: var(--red); } #toast .info { border-color: var(--cyan); color: var(--cyan); }
+@keyframes pop { from { transform: translateY(-8px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+.pop { animation: pop .25s both; }
+.kp-disp { font: 700 44px var(--f-disp); text-align: center; padding: 6px; border: 1px solid var(--line2); border-radius: 8px; background: var(--bg); min-height: 68px; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.kp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.kp button { min-height: 54px; border-radius: 8px; border: 1px solid var(--line2); background: var(--panel2); font: 600 22px var(--f-disp); }
+.kp button:active { background: var(--line2); }
+.kp button.k-ok { background: linear-gradient(180deg, #2be892, #1fbf78); color: #02130c; border-color: #6dffc0; font-size: 16px; letter-spacing: .08em; }
+.kp button.k-fn { color: var(--amber); }
+.opts { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.opts.c2 { grid-template-columns: 1fr 1fr; } .opts.c3 { grid-template-columns: repeat(3, 1fr); } .opts.c4 { grid-template-columns: repeat(4, 1fr); }
+.opts .btn { min-height: 54px; text-transform: none; letter-spacing: .02em; font-size: 15px; padding: 8px 10px; }
+.btn.right { border-color: var(--neon); color: var(--neon); background: #3dffa81f; box-shadow: 0 0 16px var(--neon-soft); }
+.btn.wrong { border-color: var(--red); color: var(--red); background: #ff5f771f; }
+.fb { border-radius: 8px; padding: 10px 12px; font-size: 14px; border: 1px solid var(--line2); background: var(--bg2); }
+.fb.ok { border-color: var(--neon); } .fb.bad { border-color: var(--red); }
+.fb b { font-family: var(--f-disp); }
+
+/* Strategietabelle */
+.stbl { display: grid; grid-template-columns: 44px repeat(10, minmax(0, 1fr)); gap: 2px; font: 600 12px var(--f-mono); max-width: 520px; }
+.stbl > div { min-height: 26px; display: grid; place-items: center; border-radius: 3px; }
+.stbl .hd { color: var(--mute); } .stbl .rh { color: var(--dim); justify-items: start; padding-left: 4px; }
+.stbl .aS { background: #1a2f29; color: #9fc6b8; } .stbl .aH { background: #0f3b4a; color: var(--cyan); }
+.stbl .aD { background: #4a3a10; color: var(--amber); } .stbl .aP { background: #33285a; color: var(--violet); }
+.stbl .hl { outline: 2px solid var(--neon); outline-offset: 0; z-index: 1; }
+.stbl .m0 { opacity: .45; } .stbl .mbad { box-shadow: inset 0 0 0 2px var(--red); } .stbl .mok { box-shadow: inset 0 0 0 1px #3dffa888; }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; font: 500 12px var(--f-mono); color: var(--dim); }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; }
+
+/* Uebungsbuehne */
+.stage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-height: 240px; padding: 16px 8px; border: 1px solid var(--line); border-radius: 12px;
+  background: radial-gradient(600px 240px at 50% 0%, #10382c55, transparent 70%), var(--bg2); position: relative; overflow: hidden; }
+.stage .lbl { font: 600 11px var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--mute); }
+.stage.big { --cw: 96px; min-height: 300px; }
+@media (min-width: 900px) { .stage.big { --cw: 120px; min-height: 360px; } }
+.flash { animation: flash .22s both; } @keyframes flash { from { opacity: .2; transform: scale(.92); } to { opacity: 1; transform: none; } }
+.hudline { display: flex; gap: 14px; flex-wrap: wrap; font: 500 12.5px var(--f-mono); color: var(--dim); align-items: center; }
+.hudline b { color: var(--fg); font-weight: 600; }
+
+/* Schlitten und Ablage */
+.shoe { position: relative; width: 132px; height: 62px; flex: none; }
+.shoe .body { position: absolute; inset: 0; border: 1px solid var(--line2); border-radius: 6px 12px 12px 6px; background: linear-gradient(180deg, #10221d, #0a1512); transform: skewX(-14deg); box-shadow: inset 0 0 18px #000; }
+.shoe .stack { position: absolute; right: 10px; top: 9px; bottom: 9px; background: repeating-linear-gradient(90deg, #e9f3ee 0 2px, #b9cdc4 2px 3px); border-radius: 2px; transform: skewX(-14deg); transition: width .3s; }
+.shoe .cut { position: absolute; top: 3px; bottom: 3px; width: 4px; background: var(--amber); border-radius: 2px; transform: skewX(-14deg); box-shadow: 0 0 10px #ffc34daa; transition: right .3s, opacity .3s; }
+.shoe .mouth { position: absolute; left: -4px; bottom: 4px; width: 22px; height: 30px; border: 1px solid var(--line2); border-radius: 4px; background: #0c1815; transform: skewX(-14deg); }
+.shoe .cap { position: absolute; left: 0; right: 0; top: -17px; text-align: center; font: 600 10px var(--f-mono); letter-spacing: .14em; color: var(--mute); }
+.shoe.cutout .cut { right: auto !important; left: -14px; top: 26px; bottom: -6px; animation: cutpulse .9s infinite alternate; }
+@keyframes cutpulse { to { box-shadow: 0 0 22px #ffc34d; } }
+.tray { position: relative; width: 62px; height: 92px; flex: none; border: 1px solid var(--line2); border-top: 0; border-radius: 0 0 6px 6px; background: #0a1512; }
+.tray .stk { position: absolute; left: 5px; right: 5px; bottom: 4px; background: repeating-linear-gradient(0deg, #e9f3ee 0 1px, #b9cdc4 1px 2px); border-radius: 2px; transition: height .5s; }
+.tray .tick { position: absolute; right: -7px; width: 6px; height: 1px; background: var(--mute); }
+.tray .cap { position: absolute; left: -20px; right: -20px; top: -17px; text-align: center; font: 600 10px var(--f-mono); letter-spacing: .14em; color: var(--mute); }
+.tray.lg { width: 120px; height: 190px; } .tray.lg .tick { right: -12px; width: 10px; }
+
+/* Casino */
+.cz { height: 100%; display: flex; flex-direction: column; gap: 6px; max-width: 1040px; margin: 0 auto; user-select: none; }
+.cz-hud { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; min-height: 40px; }
+.cz-hud .x { flex: none; width: 38px; height: 38px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg2); color: var(--dim); }
+.cz-hud .kv { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; } .cz-hud .kv span { font: 600 9.5px var(--f-mono); letter-spacing: .12em; color: var(--mute); text-transform: uppercase; }
+.cz-hud .kv b { font: 600 15px var(--f-disp); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cz-felt { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--line2); border-radius: 14px; padding: 22px 10px 8px;
+  background: radial-gradient(900px 300px at 50% -6%, #135c4433, transparent 70%), radial-gradient(700px 400px at 50% 110%, #0f3a2e55, transparent 70%), #07110e; position: relative; overflow: hidden; }
+.cz-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+.cz-dealer { display: flex; flex-direction: column; align-items: center; gap: 3px; flex: 1; min-width: 0; --cw: 50px; }
+.cz-msg { text-align: center; font: 600 13.5px var(--f-disp); letter-spacing: .08em; text-transform: uppercase; color: var(--amber); min-height: 22px; }
+.cz-ai { display: flex; justify-content: space-around; gap: 4px; --cw: 36px; flex: 1; min-height: 0; align-items: flex-start; }
+.box { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 4px 3px; border-radius: 8px; border: 1px dashed transparent; }
+.box.act { border-color: var(--line2); background: #ffffff05; }
+.box .nm { font: 600 9.5px var(--f-mono); letter-spacing: .12em; color: var(--mute); text-transform: uppercase; }
+.box .hands { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.box .res { font: 600 11px var(--f-mono); min-height: 15px; } .res.w { color: var(--neon); } .res.l { color: var(--red); } .res.p { color: var(--dim); }
+.cz-me { display: flex; flex-direction: column; align-items: center; gap: 3px; --cw: 60px; border-top: 1px solid var(--line); padding-top: 6px; }
+.cz-me .hands { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.cz-me .h1 { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px 5px; border-radius: 8px; border: 1px solid transparent; }
+.cz-me .h1.act { border-color: var(--neon); box-shadow: 0 0 16px var(--neon-soft); }
+.bets { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; min-height: 26px; }
+.betchip { font: 600 11.5px var(--f-mono); padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line2); color: var(--dim); white-space: nowrap; }
+.betchip.sj { border-color: var(--amber); color: var(--amber); background: #ffc34d12; }
+.cz-act { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; min-height: 60px; }
+.cz-act.two { grid-template-columns: 1fr 1fr; } .cz-act.one { grid-template-columns: 1fr; }
+.cz-act .btn { min-height: 58px; padding: 6px 4px; font-size: 13.5px; flex-direction: column; gap: 1px; }
+.cz-act .btn small { font: 500 10px var(--f-mono); letter-spacing: .06em; opacity: .7; text-transform: none; }
+.sjbtn.on { border-color: var(--amber); color: #1a1200; background: linear-gradient(180deg, #ffd476, #f0ac2a); box-shadow: 0 0 18px #ffc34d55; }
+.count { height: 4px; background: #13241f; border-radius: 4px; overflow: hidden; } .count i { display: block; height: 100%; background: var(--amber); width: 100%; }
+.assist { font: 500 12px var(--f-mono); color: var(--cyan); text-align: center; min-height: 17px; }
+@media (min-width: 900px) {
+  .cz-dealer { --cw: 70px; } .cz-ai { --cw: 54px; } .cz-me { --cw: 80px; }
+  .shoe { width: 190px; height: 84px; } .tray { width: 84px; height: 124px; }
+  .cz-felt { padding: 28px 22px 14px; gap: 10px; } .cz-act .btn { font-size: 15px; min-height: 62px; }
+}
+@media (max-height: 700px) and (max-width: 899px) { .cz-me { --cw: 50px; } .cz-dealer { --cw: 44px; } .cz-ai { --cw: 32px; } .tray { height: 74px; } }
+
+/* Diagramme */
+svg.ch { width: 100%; height: auto; display: block; }
+svg.ch text { font: 500 10px var(--f-mono); fill: var(--mute); }
+.ring { position: relative; width: 84px; height: 84px; flex: none; } .ring svg { transform: rotate(-90deg); width: 100%; height: 100%; }
+.ring b { position: absolute; inset: 0; display: grid; place-items: center; font: 700 17px var(--f-disp); }
+.rank { display: flex; gap: 14px; align-items: center; }
+.rank .badge { flex: none; width: 76px; height: 86px; display: grid; place-items: center; font: 700 26px var(--f-disp); color: var(--neon);
+  clip-path: polygon(50% 0, 100% 22%, 100% 78%, 50% 100%, 0 78%, 0 22%); background: linear-gradient(180deg, #1c4a3a, #0c1f19); }
+.ach { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.ach > div { border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; background: var(--bg2); opacity: .5; font-size: 12.5px; color: var(--dim); }
+.ach > div.got { opacity: 1; border-color: var(--neon); } .ach b { display: block; font: 600 13.5px var(--f-disp); color: var(--fg); } .ach > div.got b { color: var(--neon); }
+textarea.code { width: 100%; min-height: 90px; background: var(--bg); color: var(--dim); border: 1px solid var(--line2); border-radius: 8px; padding: 8px; font: 12px var(--f-mono); resize: vertical; }
+select.sel { background: var(--bg2); color: var(--fg); border: 1px solid var(--line2); border-radius: 8px; min-height: 40px; padding: 6px 10px; font: 500 15px var(--f-body); max-width: 100%; }
+.setrow { display: flex; align-items: center; gap: 10px; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.setrow:last-child { border-bottom: 0; } .setrow .seg2 { display: flex; gap: 6px; flex-wrap: wrap; }
+table.t { width: 100%; border-collapse: collapse; font-size: 13.5px; } table.t th { text-align: left; font: 600 10.5px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); padding: 6px 8px; border-bottom: 1px solid var(--line2); }
+table.t td { padding: 7px 8px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; } .tw { overflow-x: auto; }
+.cz-msg.neon { color: var(--neon); } .cz-msg.amber { color: var(--amber); }
+.cz-msg { color: var(--dim); }
+button.pn { cursor: pointer; font: inherit; }
+/* Casino: Platz auf hohen Handy-Bildschirmen nutzen */
+.cz-ai { flex-wrap: wrap; align-items: center; align-content: center; row-gap: 10px; }
+@media (max-width: 899px) and (min-height: 761px) { .cz-dealer { --cw: 58px; } .cz-ai { --cw: 42px; } .cz-me { --cw: 72px; } .tray { height: 104px; } }
+/* Dialoge: hohe Inhalte bleiben von oben erreichbar; lange Antworten einspaltig */
+#overlay { display: flex; } #overlay > .modal { margin: auto; }
+.opts.c1 { grid-template-columns: 1fr; }
+/* Dezenter Warnhinweis */
+.warnstrip { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 9px 12px; border-radius: 8px; border: 1px dashed #ffc34d77; background: #ffc34d0d; color: var(--dim); font-size: 13px; min-height: 44px; }
+.warnstrip i { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 700 13px var(--f-disp); font-style: normal; color: #1a1200; background: var(--amber); }
+.warnstrip span { flex: 1; min-width: 0; } .warnstrip b { color: var(--amber); font-weight: 600; } .warnstrip u { flex: none; text-decoration: none; font: 600 11px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--amber); }
+.warnstrip.ok { border-color: #3dffa855; background: #3dffa80a; } .warnstrip.ok i { background: var(--neon); } .warnstrip.ok b, .warnstrip.ok u { color: var(--neon); }
+html, body { overscroll-behavior: none; }
+input.sel { font-family: var(--f-mono); font-size: 16px; } a.neon { text-decoration: underline; text-underline-offset: 3px; }
+
+</style>
+<div id="app">
+  <main id="view"></main>
+  <nav id="nav" aria-label="Bereiche">
+    <button data-tab="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>Start</button>
+    <button data-tab="akademie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7a3 3 0 013 3v11a2 2 0 00-2-2H4z"/><path d="M20 5h-3a3 3 0 00-3 3v11a2 2 0 012-2h4z"/></svg>Akademie</button>
+    <button data-tab="zaehlen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="11" height="15" rx="2"/><path d="M9 21h8a2 2 0 002-2V8"/><path d="M8.5 10.5h4M10.5 8.5v4"/></svg>Zählen</button>
+    <button data-tab="casino"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c0-5 4-9 9-9s9 4 9 9z"/><path d="M3 15h18M8 18h8"/><circle cx="12" cy="11" r="1.6"/></svg>Casino</button>
+    <button data-tab="profil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Profil</button>
+  </nav>
+</div>
+<div id="overlay" hidden></div>
+<div id="toast" aria-live="polite"></div>
+
+<script>
+window.BJ = window.BJ || {}; BJ.HOSTED = true;
+/* Erzeugt von tools/gen_data.py aus dem exakten Solver. Nicht von Hand aendern. */
+window.BJ = window.BJ || {};
+BJ.BUILD = "26.11.2026";
+BJ.DATA = {"ups":[2,3,4,5,6,7,8,9,10,1],"edgeBasic":-0.006648,"edgeOpt":-0.006612,"hard":{"4":"HHHHHHHHHH","5":"HHHHHHHHHH","6":"HHHHHHHHHH","7":"HHHHHHHHHH","8":"HHHHHHHHHH","9":"HDDDDHHHHH","10":"DDDDDDDDHH","11":"DDDDDDDDHH","12":"HHSSSHHHHH","13":"SSSSSHHHHH","14":"SSSSSHHHHH","15":"SSSSSHHHHH","16":"SSSSSHHHHH","17":"SSSSSSSSSS","18":"SSSSSSSSSS","19":"SSSSSSSSSS","20":"SSSSSSSSSS","21":"SSSSSSSSSS"},"hardHS":{"4":"HHHHHHHHHH","5":"HHHHHHHHHH","6":"HHHHHHHHHH","7":"HHHHHHHHHH","8":"HHHHHHHHHH","9":"HHHHHHHHHH","10":"HHHHHHHHHH","11":"HHHHHHHHHH","12":"HHSSSHHHHH","13":"SSSSSHHHHH","14":"SSSSSHHHHH","15":"SSSSSHHHHH","16":"SSSSSHHHHH","17":"SSSSSSSSSS","18":"SSSSSSSSSS","19":"SSSSSSSSSS","20":"SSSSSSSSSS","21":"SSSSSSSSSS"},"hardEV":{"4":[[-0.2925,-0.1147,null],[-0.2513,-0.0821,null],[-0.2077,-0.0468,null],[-0.158,-0.005,null],[-0.149,0.0146,null],[-0.4746,-0.0888,null],[-0.5112,-0.1568,null],[-0.5401,-0.2379,null],[-0.5772,-0.3425,null],[-0.7698,-0.486,null]],"5":[[-0.2925,-0.1286,null],[-0.251,-0.0954,null],[-0.2053,-0.0581,null],[-0.1575,-0.017,null],[-0.1486,0.0022,null],[-0.4743,-0.1195,null],[-0.5109,-0.1872,null],[-0.5416,-0.266,null],[-0.5771,-0.3661,null],[-0.7696,-0.5044,null]],"6":[[-0.2922,-0.142,null],[-0.2487,-0.1068,null],[-0.2049,-0.07,null],[-0.1571,-0.0282,null],[-0.1483,-0.0086,null],[-0.4739,-0.1537,null],[-0.5123,-0.2197,null],[-0.5415,-0.2945,null],[-0.577,-0.3904,null],[-0.7694,-0.5238,null]],"7":[[-0.291,-0.1093,null],[-0.2483,-0.0754,null],[-0.2036,-0.0383,null],[-0.1567,0.002,null],[-0.1479,0.0348,null],[-0.4745,-0.0689,null],[-0.5121,-0.2125,null],[-0.5422,-0.2869,null],[-0.577,-0.3733,null],[-0.7692,-0.5276,null]],"8":[[-0.29,-0.0204,null],[-0.2483,0.0105,null],[-0.2036,0.0459,null],[-0.1569,0.0809,null],[-0.1497,0.1204,null],[-0.4756,0.0839,null],[-0.5124,-0.0593,null],[-0.5424,-0.2106,null],[-0.5773,-0.3079,null],[-0.7683,-0.4492,null]],"9":[[-0.2902,0.0772,0.07],[-0.2477,0.107,0.1326],[-0.2034,0.1372,0.1983],[-0.1582,0.1685,0.2642],[-0.1504,0.2023,0.3294],[-0.4758,0.1756,0.1159],[-0.5132,0.1003,-0.0212],[-0.543,-0.0521,-0.2978],[-0.5763,-0.2175,-0.5818],[-0.7681,-0.3572,-0.9161]],"10":[[-0.2906,0.1876,0.3699],[-0.2482,0.2124,0.4225],[-0.2051,0.2378,0.4756],[-0.1599,0.2654,0.5307],[-0.1522,0.2929,0.5858],[-0.4765,0.2602,0.4013],[-0.5139,0.1999,0.2906],[-0.5424,0.1168,0.1474],[-0.5757,-0.0534,-0.1606],[-0.768,-0.2542,-0.6254]],"11":[[-0.2903,0.2437,0.4819],[-0.2488,0.266,0.5297],[-0.2056,0.2899,0.5797],[-0.1604,0.3157,0.6314],[-0.1524,0.3383,0.6767],[-0.4772,0.2925,0.4659],[-0.5134,0.2288,0.3493],[-0.5422,0.1564,0.2271],[-0.5756,0.031,0.0078],[-0.7682,-0.2091,-0.5348]],"12":[[-0.2934,-0.253,null],[-0.2521,-0.2324,null],[-0.2088,-0.2115,null],[-0.1627,-0.1902,null],[-0.1538,-0.1705,null],[-0.476,-0.2152,null],[-0.5125,-0.275,null],[-0.5413,-0.3439,null],[-0.5755,-0.4267,null],[-0.7694,-0.5521,null]],"13":[[-0.2931,-0.3082,null],[-0.2516,-0.2908,null],[-0.2075,-0.2727,null],[-0.1624,-0.2554,null],[-0.154,-0.2365,null],[-0.4761,-0.2719,null],[-0.5126,-0.3274,null],[-0.5422,-0.3854,null],[-0.5756,-0.4677,null],[-0.769,-0.584,null]],"14":[[-0.2934,-0.3628,null],[-0.2509,-0.3495,null],[-0.2079,-0.3352,null],[-0.1625,-0.3204,null],[-0.1541,-0.3023,null],[-0.4759,-0.3249,null],[-0.5131,-0.3702,null],[-0.5418,-0.4291,null],[-0.5757,-0.5054,null],[-0.7691,-0.6134,null]],"15":[[-0.292,-0.4184,null],[-0.2508,-0.4087,null],[-0.2079,-0.3983,null],[-0.163,-0.3871,null],[-0.1547,-0.3689,null],[-0.477,-0.3679,null],[-0.5133,-0.416,null],[-0.5419,-0.4714,null],[-0.5752,-0.542,null],[-0.7688,-0.6416,null]],"16":[[-0.2929,-0.4698,null],[-0.2519,-0.4633,null],[-0.2084,-0.456,null],[-0.1638,-0.449,null],[-0.1575,-0.4254,null],[-0.4773,-0.4086,null],[-0.5133,-0.4532,null],[-0.5426,-0.5046,null],[-0.5758,-0.571,null],[-0.7679,-0.6647,null]],"17":[[-0.1531,-0.5363,null],[-0.1175,-0.5324,null],[-0.0786,-0.5285,null],[-0.0447,-0.5182,null],[0.0083,-0.5047,null],[-0.1091,-0.4783,null],[-0.3849,-0.501,null],[-0.422,-0.5496,null],[-0.463,-0.6127,null],[-0.6373,-0.6933,null]],"18":[[0.1212,-0.6241,null],[0.1479,-0.6222,null],[0.1741,-0.6142,null],[0.2001,-0.6114,null],[0.281,-0.6041,null],[0.3977,-0.5873,null],[0.1041,-0.587,null],[-0.1852,-0.6128,null],[-0.2387,-0.6714,null],[-0.3748,-0.7421,null]],"19":[[0.3862,-0.7324,null],[0.4012,-0.7256,null],[0.42,-0.7245,null],[0.4408,-0.7233,null],[0.4941,-0.7201,null],[0.615,-0.7128,null],[0.5911,-0.7111,null],[0.2839,-0.7128,null],[-0.0136,-0.7476,null],[-0.1118,-0.8113,null]],"20":[[0.6379,-0.8539,null],[0.648,-0.8536,null],[0.6585,-0.8534,null],[0.6709,-0.8531,null],[0.7028,-0.8523,null],[0.772,-0.8504,null],[0.7904,-0.8501,null],[0.7561,-0.8494,null],[0.438,-0.859,null],[0.1512,-0.9006,null]]},"soft":{"12":"HHHHHHHHHH","13":"HHHHHHHHHH","14":"HHHHHHHHHH","15":"HHHHHHHHHH","16":"HHHHHHHHHH","17":"HHHHHHHHHH","18":"SSSSSSSHHH","19":"SSSSSSSSSS","20":"SSSSSSSSSS","21":"SSSSSSSSSS"},"softHS":{"12":"HHHHHHHHHH","13":"HHHHHHHHHH","14":"HHHHHHHHHH","15":"HHHHHHHHHH","16":"HHHHHHHHHH","17":"HHHHHHHHHH","18":"SSSSSSSHHH","19":"SSSSSSSSSS","20":"SSSSSSSSSS","21":"SSSSSSSSSS"},"softEV":{"12":[[-0.2899,0.0838,null],[-0.2488,0.106,null],[-0.2058,0.129,null],[-0.1608,0.1607,null],[-0.1457,0.188,null],[-0.4717,0.1643,null],[-0.5088,0.0946,null],[-0.5381,-0.0003,null],[-0.5716,-0.1328,null],[-0.7701,-0.326,null]],"13":[[-0.2912,0.0455,null],[-0.25,0.0737,null],[-0.2068,0.1037,null],[-0.1594,0.1373,null],[-0.1473,0.1627,null],[-0.4732,0.1202,null],[-0.51,0.0518,null],[-0.5391,-0.0341,null],[-0.5744,-0.1691,null],[-0.7699,-0.3516,null]],"14":[[-0.2912,0.0215,null],[-0.2498,0.0499,null],[-0.2044,0.0817,null],[-0.159,0.1157,null],[-0.147,0.1402,null],[-0.4729,0.0765,null],[-0.5097,0.0165,null],[-0.5405,-0.0727,null],[-0.5743,-0.2013,null],[-0.7698,-0.3766,null]],"15":[[-0.2909,-0.0019,null],[-0.2474,0.0281,null],[-0.204,0.0594,null],[-0.1586,0.0944,null],[-0.1466,0.1184,null],[-0.4725,0.0364,null],[-0.5111,-0.0284,null],[-0.5405,-0.1124,null],[-0.5743,-0.2348,null],[-0.7696,-0.4032,null]],"16":[[-0.2885,-0.0228,null],[-0.247,0.0071,null],[-0.2036,0.0394,null],[-0.1582,0.0746,null],[-0.1463,0.1015,null],[-0.474,-0.0079,null],[-0.511,-0.0694,null],[-0.5404,-0.1514,null],[-0.5741,-0.2689,null],[-0.7694,-0.4294,null]],"17":[[-0.1496,0.0007,null],[-0.1134,0.0301,null],[-0.0737,0.062,null],[-0.0373,0.0989,null],[0.012,0.1293,null],[-0.1038,0.0547,null],[-0.3826,-0.0717,null],[-0.4206,-0.1473,null],[-0.4628,-0.2555,null],[-0.6407,-0.4368,null]],"18":[[0.124,0.0633,null],[0.1511,0.0907,null],[0.1802,0.1244,null],[0.2031,0.152,null],[0.2805,0.1914,null],[0.4019,0.1719,null],[0.1081,0.041,null],[-0.1826,-0.0985,null],[-0.2406,-0.2067,null],[-0.3798,-0.3764,null]],"19":[[0.3886,0.1233,null],[0.4066,0.1529,null],[0.4222,0.1774,null],[0.4429,0.2069,null],[0.4939,0.2401,null],[0.6157,0.221,null],[0.5959,0.1529,null],[0.2876,0.0074,null],[-0.0158,-0.1555,null],[-0.1179,-0.3159,null]],"20":[[0.6424,0.1836,null],[0.6494,0.2047,null],[0.6598,0.2302,null],[0.6722,0.2581,null],[0.7026,0.2867,null],[0.7733,0.2546,null],[0.7907,0.1937,null],[0.7595,0.1132,null],[0.4388,-0.0534,null],[0.144,-0.2561,null]]},"pair":{"1":"PPPPPPPPPH","2":"PPPPPPHHHH","3":"PPPPPPHHHH","4":"HHHPPHHHHH","5":"DDDDDDDDHH","6":"PPPPPHHHHH","7":"PPPPPPHHHH","8":"PPPPPPPPHH","9":"PPPPPSPPSS","10":"SSSSSSSSSS"},"pairEV":{"1":[[-0.2899,0.0838,null,0.4859],[-0.2488,0.106,null,0.5332],[-0.2058,0.129,null,0.5827],[-0.1608,0.1607,null,0.6339],[-0.1457,0.188,null,0.6824],[-0.4717,0.1643,null,0.4756],[-0.5088,0.0946,null,0.3597],[-0.5381,-0.0003,null,0.2378],[-0.5716,-0.1328,null,0.0266],[-0.7701,-0.326,null,-0.5337]],"2":[[-0.2925,-0.1147,null,-0.0827],[-0.2513,-0.0821,null,-0.0167],[-0.2077,-0.0468,null,0.0534],[-0.158,-0.005,null,0.148],[-0.149,0.0146,null,0.2039],[-0.4746,-0.0888,null,-0.0052],[-0.5112,-0.1568,null,-0.1743],[-0.5401,-0.2379,null,-0.3643],[-0.5772,-0.3425,null,-0.5981],[-0.7698,-0.486,null,-0.9041]],"3":[[-0.2924,-0.1422,null,-0.1348],[-0.2507,-0.1083,null,-0.0574],[-0.203,-0.0688,null,0.0326],[-0.1571,-0.0282,null,0.1241],[-0.1482,-0.0086,null,0.1768],[-0.474,-0.1538,null,-0.0661],[-0.5106,-0.2192,null,-0.2297],[-0.543,-0.2953,null,-0.4128],[-0.577,-0.3901,null,-0.6413],[-0.7695,-0.5238,null,-0.9379]],"4":[[-0.2918,-0.0198,null,-0.1638],[-0.246,0.0116,null,-0.0795],[-0.2021,0.048,null,0.008],[-0.1563,0.0836,null,0.1006],[-0.1476,0.1244,null,0.1507],[-0.4733,0.0866,null,-0.1331],[-0.5134,-0.0591,null,-0.2884],[-0.5429,-0.2098,null,-0.4667],[-0.5769,-0.3064,null,-0.6875],[-0.769,-0.4477,null,-0.9747]],"5":[[-0.2871,0.1892,0.3732,-0.1879],[-0.2451,0.214,0.4257,-0.107],[-0.2013,0.2406,0.4811,-0.0195],[-0.1556,0.2702,0.5405,0.0733],[-0.1469,0.2994,0.5989,0.1232],[-0.4762,0.2604,0.4047,-0.1988],[-0.5133,0.1995,0.293,-0.3535],[-0.5427,0.1167,0.1492,-0.5277],[-0.5767,-0.0526,-0.1591,-0.7395],[-0.7686,-0.2536,-0.623,-1.0148]],"6":[[-0.2881,-0.2533,null,-0.2056],[-0.2461,-0.232,null,-0.1234],[-0.2023,-0.2101,null,-0.0353],[-0.157,-0.1886,null,0.0581],[-0.1547,-0.1738,null,0.0965],[-0.4777,-0.2206,null,-0.2489],[-0.5146,-0.2793,null,-0.3976],[-0.5439,-0.3472,null,-0.5666],[-0.5783,-0.43,null,-0.7751],[-0.7652,-0.5564,null,-1.0444]],"7":[[-0.2891,-0.3693,null,-0.1437],[-0.2471,-0.3552,null,-0.0643],[-0.2037,-0.3405,null,0.0217],[-0.1649,-0.3292,null,0.0994],[-0.1562,-0.311,null,0.1766],[-0.4791,-0.3318,null,-0.0865],[-0.5158,-0.3777,null,-0.3893],[-0.5455,-0.4379,null,-0.5548],[-0.5717,-0.5149,null,-0.7432],[-0.7666,-0.62,null,-1.0482]],"8":[[-0.29,-0.4685,null,0.03],[-0.2484,-0.4617,null,0.0983],[-0.2115,-0.4569,null,0.1634],[-0.1665,-0.4499,null,0.2389],[-0.1575,-0.4255,null,0.3279],[-0.4802,-0.4084,null,0.2184],[-0.5175,-0.4534,null,-0.0849],[-0.5389,-0.5057,null,-0.405],[-0.5728,-0.5714,null,-0.6096],[-0.7679,-0.6647,null,-0.8871]],"9":[[0.1242,-0.6233,null,0.1877],[0.1448,-0.6228,null,0.2381],[0.1741,-0.6142,null,0.3007],[0.2,-0.6114,null,0.3675],[0.2808,-0.6041,null,0.4391],[0.3996,-0.5872,null,0.369],[0.0993,-0.5871,null,0.2116],[-0.1852,-0.6131,null,-0.0951],[-0.2355,-0.6716,null,-0.4312],[-0.3748,-0.7423,null,-0.7054]],"10":[[0.6379,-0.8539,null,0.3564],[0.648,-0.8536,null,0.4045],[0.6585,-0.8534,null,0.4548],[0.6709,-0.8531,null,0.51],[0.7028,-0.8523,null,0.5668],[0.772,-0.8504,null,0.5087],[0.7904,-0.8501,null,0.3889],[0.7561,-0.8494,null,0.2248],[0.438,-0.859,null,-0.1073],[0.1512,-0.9006,null,-0.5022]]},"dealer":{"1":[0.13,0.1308,0.1306,0.1309,0.0535,0.1155,0.3087],"2":[0.1397,0.1344,0.13,0.124,0.1184,0.3535,0.0],"3":[0.1343,0.1305,0.1252,0.1208,0.1149,0.3742,0.0],"4":[0.1306,0.1241,0.1213,0.1164,0.1119,0.3958,0.0],"5":[0.1218,0.1224,0.1176,0.1118,0.1079,0.4184,0.0],"6":[0.1657,0.1062,0.1064,0.1016,0.0973,0.4228,0.0],"7":[0.3692,0.1379,0.0784,0.0787,0.0738,0.2619,0.0],"8":[0.1289,0.36,0.1287,0.0692,0.0695,0.2437,0.0],"9":[0.1203,0.1173,0.3519,0.1204,0.0609,0.2292,0.0],"10":[0.1119,0.1117,0.1119,0.34,0.0348,0.2125,0.0772]},"pBust":0.28192,"pBJ":0.04749,"silverByTC":[[-6,0.0237,-0.2806],[-5,0.0348,-0.2406],[-4,0.0506,-0.1998],[-3,0.0738,-0.1577],[-2,0.1078,-0.1154],[-1,0.1499,-0.0728],[0,0.176,-0.0332],[1,0.1106,0.0101],[2,0.074,0.0528],[3,0.0499,0.0965],[4,0.0335,0.14],[5,0.0231,0.1849],[6,0.0156,0.2308],[7,0.0108,0.2776],[8,0.0067,0.3249]],"insuranceEV":-0.074};
+
+/* Kern: Helfer, Karten, Schlitten, Strategie, Speicher, Dialoge, Lektions-Ablauf. */
+(function () {
+  "use strict";
+  const BJ = (window.BJ = window.BJ || {});
+  const D = BJ.DATA;
+
+  // ---------- Helfer
+  const $ = (s, e) => (e || document).querySelector(s);
+  const $$ = (s, e) => [...(e || document).querySelectorAll(s)];
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const nf = (x, d = 0) => Number(x).toLocaleString("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const sg = (x, d = 0) => (x > 0 ? "+" : x < 0 ? "−" : "±") + nf(Math.abs(x), d);
+  const eur = (x, d = 0) => (x < 0 ? "−" : "") + nf(Math.abs(x), d) + " €";
+  const pct = (x, d = 0) => nf(x * 100, d) + " %";
+  const dayKey = (dt) => { const d = dt || new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const mmss = (s) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+  const median = (a) => { if (!a.length) return 0; const b = [...a].sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; };
+
+  // ---------- Karten
+  const SUIT = ["♠", "♥", "♦", "♣"];
+  const RANK = ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+  const val = (c) => Math.min(c.r, 10);
+  /** Ass-Zehn-Count: 2-9 = +1, Zehner/Bilder = -1, Ass = -4 */
+  const tag = (c) => { const v = val(c); return v === 1 ? -4 : v === 10 ? -1 : 1; };
+  const rndCard = (v) => ({ r: v ? (v === 10 ? ri(10, 13) : v) : ri(1, 13), s: ri(0, 3) });
+  function cardHTML(c, cls) {
+    if (!c) return `<div class="card back ${cls || ""}"></div>`;
+    const red = c.s === 1 || c.s === 2;
+    return `<div class="card ${red ? "red" : ""} ${cls || ""}"><span class="r">${RANK[c.r]}</span><span class="s">${SUIT[c.s]}</span><span class="m">${SUIT[c.s]}</span></div>`;
+  }
+  const handHTML = (cards, cls) => `<div class="hand ${cls || ""}">${cards.map((c) => cardHTML(c)).join("")}</div>`;
+  function total(cards) {
+    let t = 0, a = false;
+    for (const c of cards) { t += val(c); if (c.r === 1) a = true; }
+    const soft = a && t + 10 <= 21;
+    return { hard: t, soft, v: soft ? t + 10 : t };
+  }
+  const isBJ = (cards) => cards.length === 2 && total(cards).v === 21;
+  const totLabel = (cards) => { const t = total(cards); return t.v > 21 ? t.v + " · überkauft" : t.soft && t.v < 21 ? `${t.hard} / ${t.v}` : String(t.v); };
+  const tagHTML = (c) => { const t = tag(c); return `<div class="tag ${t === 1 ? "p" : t === -1 ? "n" : "a"}">${sg(t)}</div>`; };
+
+  class Shoe {
+    constructor(decks, pen) { this.decks = decks; this.n = 52 * decks; this.pen = pen; this.shuffle(); }
+    shuffle() {
+      const a = [];
+      for (let d = 0; d < this.decks; d++) for (let s = 0; s < 4; s++) for (let r = 1; r <= 13; r++) a.push({ r, s });
+      this.cards = shuffle(a); this.pos = 0; this.cut = Math.round(this.n * this.pen);
+      this.nA = 4 * this.decks; this.nT = 16 * this.decks; this.rc = 0;
+    }
+    draw() { const c = this.cards[this.pos++]; if (c.r === 1) this.nA--; else if (c.r >= 10) this.nT--; this.rc += tag(c); return c; }
+    get left() { return this.n - this.pos; }
+    get decksLeft() { return this.left / 52; }
+    get tc() { return this.rc / this.decksLeft; }
+    /** exakte Wahrscheinlichkeit, dass die naechsten zwei Bankkarten ein Black Jack sind */
+    pBJ() { const N = this.left; return (2 * this.nA * this.nT) / (N * (N - 1)); }
+  }
+
+  // ---------- Strategie (Tabellen aus dem Solver)
+  const UPL = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "A"];
+  const ACT = { S: "Rest", H: "Karte", D: "Verdoppeln", P: "Teilen" };
+  const ACTL = { S: "R", H: "K", D: "V", P: "T" };
+  const upIdx = (u) => (u === 1 ? 9 : u - 2);
+  const canDoubleHand = (cards) => { const t = total(cards); return cards.length === 2 && !t.soft && t.hard >= 9 && t.hard <= 11; };
+  function advise(cards, up, canSplit) {
+    const i = upIdx(up), t = total(cards);
+    const pair = cards.length === 2 && val(cards[0]) === val(cards[1]);
+    const cd = canDoubleHand(cards);
+    let a, cat, key, evs;
+    if (pair && canSplit) { key = val(cards[0]); cat = "p"; a = D.pair[key][i]; evs = D.pairEV[key][i]; }
+    else if (t.soft) { cat = "s"; key = t.v; a = D.soft[key][i]; evs = D.softEV[key] ? D.softEV[key][i] : null; }
+    else { cat = "h"; key = Math.min(t.hard, 21); a = D.hard[key][i]; evs = D.hardEV[key] ? D.hardEV[key][i] : null; if (a === "D" && !cd) a = D.hardHS[key][i]; }
+    return { best: a, cat, key, i, evs, canDouble: cd, pair };
+  }
+  function costOf(adv, action) {
+    const ix = { S: 0, H: 1, D: 2, P: 3 };
+    if (!adv.evs || action === adv.best) return 0;
+    const b = adv.evs[ix[adv.best]], c = adv.evs[ix[action]];
+    return b == null || c == null ? 0.03 : Math.max(0, b - c);
+  }
+  const rowFor = (cat, key) => (cat === "p" ? D.pair[key] : cat === "s" ? D.soft[key] : D.hard[key]);
+  const rowName = (cat, key) => cat === "p" ? `Paar ${key === 1 ? "A,A" : key + "," + key}` : cat === "s" ? `Soft ${key} (A,${key - 11})` : `Hart ${key}`;
+  function describe(row) {
+    const parts = []; let s = 0;
+    for (let i = 1; i <= 10; i++) if (i === 10 || row[i] !== row[s]) { parts.push({ a: row[s], f: s, t: i - 1 }); s = i; }
+    if (parts.length === 1) return "immer " + ACT[parts[0].a];
+    return parts.map((p) => `${ACT[p.a]} gegen ${p.f === p.t ? UPL[p.f] : UPL[p.f] + "–" + UPL[p.t]}`).join(", ");
+  }
+  function stratTable(cat, keys, opt) {
+    opt = opt || {};
+    let h = `<div class="stbl"><div></div>${UPL.map((u) => `<div class="hd">${u}</div>`).join("")}`;
+    for (const k of keys) {
+      const row = rowFor(cat, k);
+      const lab = cat === "p" ? (k === 1 ? "A,A" : k === 10 ? "T,T" : k + "," + k) : cat === "s" ? "A," + (k - 11) : k;
+      h += `<div class="rh">${lab}</div>`;
+      for (let i = 0; i < 10; i++) {
+        const hl = opt.hl && opt.hl.key === k && opt.hl.i === i ? " hl" : "";
+        const ex = opt.cell ? " " + opt.cell(cat, k, i) : "";
+        h += `<div class="a${row[i]}${hl}${ex}">${ACTL[row[i]]}</div>`;
+      }
+    }
+    return h + "</div>";
+  }
+  const LEGEND = `<div class="legend"><span><i style="background:#0f3b4a"></i>K = Karte</span><span><i style="background:#1a2f29"></i>R = Rest</span><span><i style="background:#4a3a10"></i>V = Verdoppeln</span><span><i style="background:#33285a"></i>T = Teilen</span></div>`;
+
+  // ---------- Schlitten- und Ablage-Grafik
+  function trayHTML(played, n, o) {
+    o = o || {};
+    const hgt = clamp(played / n, 0, 1) * 92;
+    let ticks = "";
+    if (o.ticks) for (let d = 1; d < n / 52; d++) ticks += `<i class="tick" style="bottom:calc(4px + ${(d * 52 / n) * 92}%)"></i>`;
+    return `<div class="tray ${o.lg ? "lg" : ""}" ${o.id ? `id="${o.id}"` : ""}><div class="cap">ABLAGE</div><div class="stk" style="height:${hgt}%"></div>${ticks}</div>`;
+  }
+  function shoeHTML(id) { return `<div class="shoe" id="${id}"><div class="cap">SCHLITTEN</div><div class="body"></div><div class="stack"></div><div class="cut"></div><div class="mouth"></div></div>`; }
+  function shoeUpdate(el, shoe) {
+    if (!el) return;
+    const f = shoe.left / shoe.n, c = (shoe.n - shoe.cut) / shoe.n;
+    $(".stack", el).style.width = `calc((100% - 34px) * ${f})`;
+    $(".cut", el).style.right = `calc(10px + (100% - 34px) * ${c})`;
+    el.classList.toggle("cutout", shoe.pos >= shoe.cut);
+  }
+
+  // ---------- Speicher
+  const KEY = "silverjack.trainer.v1";
+  const DEF = () => ({
+    v: 1, t: 0,
+    set: { minBet: 10, bankroll: 5000, pen: 67, players: 3, speed: 1, goal: 20 },
+    days: {}, lessons: {}, xp: 0, ach: {}, chk: {},
+    strat: { cells: {}, recent: [], rt: [] },
+    cnt: { single: { recent: [], rt: [] }, group: { recent: [] }, run: { recent: [], cards: 0, best: 0 }, deck: { best: 0, n: 0 }, decks: { recent: [] }, tc: { recent: [] }, table: { recent: [] } },
+    casino: { shoes: [], bank: 5000, rounds: 0, checkout: 0 },
+  });
+  function merge(a, b) { for (const k in b) { if (b[k] && typeof b[k] === "object" && !Array.isArray(b[k]) && a[k] && typeof a[k] === "object") merge(a[k], b[k]); else a[k] = b[k]; } return a; }
+  let S = DEF();
+  function load() { try { const r = localStorage.getItem(KEY); if (r) S = merge(DEF(), JSON.parse(r)); } catch (e) { /* ohne Speicher weiter */ } BJ.S = S; }
+  let saveT = 0, cloud = null, cloudBusy = false, cloudDirty = false;
+  function save() {
+    S.t = Date.now();
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* voll oder gesperrt */ }
+    cloudDirty = true;
+    clearTimeout(saveT); saveT = setTimeout(pushCloud, 4000);
+  }
+  async function pushCloud() {
+    if (!cloud || cloudBusy || !cloudDirty) return;
+    cloudBusy = true; cloudDirty = false;
+    try { await cloud.set({ t: S.t, state: JSON.stringify(S) }); BJ.cloudState = "ok"; BJ.cloudAt = Date.now(); }
+    catch (e) { BJ.cloudState = "err"; }
+    cloudBusy = false;
+    if (cloudDirty) { clearTimeout(saveT); saveT = setTimeout(pushCloud, 4000); }
+  }
+  // ---------- Abgleich ueber ein privates GitHub-Gist (eigenstaendig gehostete Fassung)
+  const GH = { tok: "silverjack.gh.token", id: "silverjack.gh.gist", user: "silverjack.gh.user", file: "silver-jack-fortschritt.json" };
+  const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* egal */ } };
+  async function ghApi(path, method, body, token) {
+    const r = await fetch("https://api.github.com" + path, { method: method || "GET", cache: "no-store",
+      headers: { Authorization: "Bearer " + (token || lsGet(GH.tok)), Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
+      body: body ? JSON.stringify(body) : undefined });
+    if (!r.ok) { const e = new Error("GitHub " + r.status); e.status = r.status; throw e; }
+    return r.json();
+  }
+  function ghAdapter(id) { return { set: (d) => ghApi("/gists/" + id, "PATCH", { files: { [GH.file]: { content: d.state } } }) }; }
+  /** Token pruefen, Gist finden oder anlegen. Wirft bei ungueltigem Token. */
+  async function ghLogin(token) {
+    const u = await ghApi("/user", "GET", null, token);
+    let id = null;
+    const list = await ghApi("/gists?per_page=100", "GET", null, token);
+    for (const g of list) if (g.files && g.files[GH.file]) { id = g.id; break; }
+    if (!id) {
+      const g = await ghApi("/gists", "POST", { description: "Silver Jack Trainer: Fortschritt", public: false, files: { [GH.file]: { content: JSON.stringify(S) } } }, token);
+      id = g.id;
+    }
+    lsSet(GH.tok, token); lsSet(GH.id, id); lsSet(GH.user, u.login);
+    return u.login;
+  }
+  function ghLogout() { lsSet(GH.tok, null); lsSet(GH.id, null); lsSet(GH.user, null); cloud = null; BJ.cloudState = "off"; }
+  async function ghInit() {
+    const id = lsGet(GH.id);
+    if (!lsGet(GH.tok) || !id) return;
+    try {
+      const g = await ghApi("/gists/" + id);
+      cloud = ghAdapter(id); BJ.cloudState = "ok"; BJ.cloudAt = Date.now();
+      const f = g.files && g.files[GH.file];
+      let d = null; try { d = f && f.content ? JSON.parse(f.content) : null; } catch (e) { d = null; }
+      if (d && d.v === 1 && d.t > S.t) {
+        S = merge(DEF(), d); BJ.S = S;
+        try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* egal */ }
+        if (BJ.refresh) BJ.refresh();
+        toast("Fortschritt aus der Cloud geladen", "info");
+      } else if (S.t && (!d || d.t < S.t)) { cloudDirty = true; pushCloud(); }
+    } catch (e) {
+      if (e.status === 401 || e.status === 403 || e.status === 404) { ghLogout(); if (BJ.onAuthFail) BJ.onAuthFail(); }
+      else BJ.cloudState = "err";   // offline: lokal weiterarbeiten
+    }
+  }
+  async function initCloud() {
+    BJ.cloudState = "off";
+    if (BJ.HOSTED) return ghInit();
+    try {
+      if (!window.claude || !window.claude.use) return;
+      const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+      if (!db || !user) return;
+      const uid = await user.id();
+      if (!uid) return;
+      const ref = db.doc("data/users/" + uid + "/progress");
+      const snap = await ref.get();
+      cloud = ref; BJ.cloudState = "ok";
+      if (snap.exists) {
+        const d = snap.data();
+        if (d && d.t > S.t && typeof d.state === "string") {
+          S = merge(DEF(), JSON.parse(d.state)); BJ.S = S;
+          try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* egal */ }
+          if (BJ.refresh) BJ.refresh();
+          toast("Fortschritt vom anderen Gerät geladen", "info");
+        } else if (!d || d.t < S.t) { cloudDirty = true; pushCloud(); }
+      } else if (S.t) { cloudDirty = true; pushCloud(); }
+    } catch (e) { BJ.cloudState = "off"; }
+  }
+  const push = (arr, v, cap) => { arr.push(v); if (arr.length > (cap || 200)) arr.splice(0, arr.length - (cap || 200)); };
+  const acc = (arr, n) => { const a = arr.slice(-n); return a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0; };
+  function day() { const k = dayKey(); return S.days[k] || (S.days[k] = { s: 0, x: 0 }); }
+  function xp(n) { S.xp += n; day().x += n; }
+  function streak() {
+    let n = 0; const d = new Date();
+    if (!(S.days[dayKey(d)] && S.days[dayKey(d)].s >= 60)) d.setDate(d.getDate() - 1);
+    while (S.days[dayKey(d)] && S.days[dayKey(d)].s >= 60) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  // Bildschirm waehrend des Trainings wach halten (wo der Browser es erlaubt)
+  let wl = null, wlBusy = false;
+  async function wake(on) {
+    if (wlBusy || !navigator.wakeLock) return; wlBusy = true;
+    try {
+      if (on && !wl) { wl = await navigator.wakeLock.request("screen"); wl.addEventListener("release", () => { wl = null; }); }
+      else if (!on && wl) { const w = wl; wl = null; await w.release(); }
+    } catch (e) { wl = null; }
+    wlBusy = false;
+  }
+  // aktive Trainingszeit mitzaehlen
+  setInterval(() => {
+    const on = !!BJ.active && !document.hidden;
+    if (on) { day().s++; if (day().s % 20 === 0) save(); }
+    wake(on);
+  }, 1000);
+  document.addEventListener("visibilitychange", () => { if (document.hidden && S.t) { save(); clearTimeout(saveT); pushCloud(); } });
+
+  // ---------- Vor-Ort-Checkliste: Bedingungen, an denen die Methode haengt
+  const CHECKS = [
+    ["shoe", "Schlitten statt Dauermischer", "Die gespielten Karten bleiben bis zur Schneidekarte auf dem Ablagestapel. Wird nach jeder Runde gemischt, verliert jede Wette dauerhaft."],
+    ["bet", "Silver Jack wird angeboten", "Das Feld ist auf dem Tisch aufgedruckt. Laut Regelblatt gibt es die Wette nicht in jeder Spielbank."],
+    ["draw", "Die Bank zieht ihre zweite Karte immer", "Auch dann, wenn sich alle Boxen überkauft haben. Ungeklärt; Einschätzung: rund 75 % ja. Prüfen: zuschauen, wenn eine Silver-Jack- oder Bust-Wette liegt, oder den Tischchef fragen."],
+    ["cut", "Schneidekarte bei zwei Dritteln oder tiefer", "Steckt sie in der Mitte, bleibt nur gut die Hälfte des Ertrags."],
+    ["min", "Tischminimum passt zum Kapital", "Faustregel: Kapital mindestens 500 Mindesteinsätze."],
+  ];
+  const chkDone = () => CHECKS.filter((c) => S.chk[c[0]]).length;
+  function warnStrip() {
+    const n = chkDone(), all = n === CHECKS.length;
+    return `<button class="warnstrip ${all ? "ok" : ""}" data-warn="1"><i>${all ? "✓" : "!"}</i><span><b>Vor dem echten Einsatz klären</b> · ${n} von ${CHECKS.length} Bedingungen am Tisch geprüft</span><u>Ansehen</u></button>`;
+  }
+  function warnModal() {
+    const draw = () => {
+      const m = openModal(`<div class="eyebrow amber">Vor dem echten Einsatz</div><h2>Fünf Bedingungen, an denen die Methode hängt</h2>
+        <p class="dim" style="font-size:13.5px">Der Trainer nimmt an, dass alle fünf erfüllt sind. Hake ab, was du am Tisch selbst gesehen hast.</p>
+        <div class="list">${CHECKS.map((c) => `<button class="item ${S.chk[c[0]] ? "done" : ""}" data-c="${c[0]}"><div class="ic">${S.chk[c[0]] ? "✓" : "?"}</div><div class="tx"><b>${c[1]}</b><span>${c[2]}</span></div></button>`).join("")}</div>
+        <div class="note">Solange die dritte Bedingung offen ist: nicht allein und nicht zu zweit am Tisch spielen. Mit drei weiteren Boxen kostet selbst der ungünstigste Fall wenig.</div>
+        <button class="btn pri wide" data-c="x">Schließen</button>`, "widem");
+      m.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-c]"); if (!b) return;
+        if (b.dataset.c === "x") { closeModal(); if (BJ.refresh) BJ.refresh(); return; }
+        S.chk[b.dataset.c] = !S.chk[b.dataset.c]; save(); draw();
+      });
+      keyStack = [(e) => { if (e.key === "Escape" || e.key === "Enter") { closeModal(); if (BJ.refresh) BJ.refresh(); } }];
+    };
+    draw();
+  }
+  document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("[data-warn]")) warnModal(); });
+
+  // ---------- Rang und Erfolge
+  const RANKS = [
+    { n: "Rekrut", s: "R", d: "Noch keine 100 Runden unter Einsatzbedingungen" },
+    { n: "Tourist", s: "T", d: "Verliert mehr als die Basisstrategie" },
+    { n: "Basisspieler", s: "B", d: "Spielt sauber, nutzt den Zählstand noch nicht" },
+    { n: "Zähler-Anwärter", s: "Z", d: "Erste Vorteile, noch viele verpasste Wetten" },
+    { n: "Kartenzähler", s: "K", d: "Holt den Großteil des möglichen Vorteils" },
+    { n: "Vorteilsspieler", s: "V", d: "Nahe am Optimum" },
+    { n: "Phantom", s: "Φ", d: "Über 90 % des rechnerischen Optimums" },
+  ];
+  function rankInfo() {
+    const sh = S.casino.shoes.filter((x) => x.m === "strict");
+    let r = 0, ev = 0, opt = 0, sec = 0, k = sh.length;
+    while (k > 0 && r < 1500) { k--; r += sh[k].r; ev += sh[k].ev; opt += sh[k].opt; sec += sh[k].sec; }
+    const per100 = r ? (ev / r) * 100 : 0, eff = opt > 0 ? ev / opt : 0;
+    let i = 0;
+    if (r >= 100) i = per100 < -0.95 ? 1 : ev <= 0 ? 2 : eff < 0.4 ? 3 : eff < 0.7 ? 4 : eff < 0.9 ? 5 : 6;
+    const hourly = (per100 / 100) * 60 * S.set.minBet;
+    const next = [100, 0, 0, 0.4, 0.7, 0.9, 1][i];
+    return { i, rank: RANKS[i], rounds: r, per100, eff, hourly, optHourly: r ? (opt / r) * 60 * S.set.minBet : 0, next, rph: sec ? (r / sec) * 3600 : 0 };
+  }
+  const ACH = [
+    { id: "first", n: "Erster Kontakt", d: "Erste Lektion abgeschlossen", t: () => Object.keys(S.lessons).length >= 1 },
+    { id: "acad", n: "Akademie bestanden", d: "Alle Grundlagen-Lektionen", t: () => ["a1", "a2", "a3", "a4", "a5", "a6"].every((x) => S.lessons[x]) },
+    { id: "strat", n: "Tabelle im Kopf", d: "95 % über 100 Strategie-Fragen", t: () => S.strat.recent.length >= 100 && acc(S.strat.recent, 100) >= 0.95 },
+    { id: "k1000", n: "1.000 Karten", d: "1.000 Karten im Lauf gezählt", t: () => S.cnt.run.cards >= 1000 },
+    { id: "k10000", n: "10.000 Karten", d: "10.000 Karten im Lauf gezählt", t: () => S.cnt.run.cards >= 10000 },
+    { id: "deck45", n: "Deck unter 45 s", d: "52 Karten fehlerfrei in 45 Sekunden", t: () => S.cnt.deck.best > 0 && S.cnt.deck.best <= 45 },
+    { id: "deck30", n: "Deck unter 30 s", d: "52 Karten fehlerfrei in 30 Sekunden", t: () => S.cnt.deck.best > 0 && S.cnt.deck.best <= 30 },
+    { id: "tc", n: "Deck-Auge", d: "90 % bei 30 Setz-Entscheidungen", t: () => S.cnt.tc.recent.length >= 30 && acc(S.cnt.tc.recent, 30) >= 0.9 },
+    { id: "shoe1", n: "Erster Schlitten", d: "Einen Schlitten unter Einsatzbedingungen gespielt", t: () => S.casino.shoes.some((x) => x.m === "strict") },
+    { id: "clean", n: "Sauberer Schlitten", d: "Schlitten ohne Zähl- und Strategiefehler", t: () => S.casino.shoes.some((x) => x.m === "strict" && x.cn >= 3 && x.co === x.cn && x.er === 0) },
+    { id: "streak7", n: "7 Tage am Stück", d: "Eine Woche täglich trainiert", t: () => streak() >= 7 },
+    { id: "checkout", n: "Einsatzbereit", d: "Checkout: 3 saubere Schlitten in Folge", t: () => S.casino.checkout >= 3 },
+  ];
+  function checkAch() {
+    for (const a of ACH) if (!S.ach[a.id] && a.t()) { S.ach[a.id] = Date.now(); toast("Erfolg freigeschaltet: " + a.n, "ok"); }
+  }
+
+  // ---------- Dialoge
+  function toast(msg, kind, ms) {
+    const t = $("#toast"); if (!t) return;
+    const d = document.createElement("div"); d.className = kind || ""; d.textContent = msg; t.appendChild(d);
+    setTimeout(() => d.remove(), ms || 1900);
+  }
+  let keyStack = [];
+  document.addEventListener("keydown", (e) => {
+    if (e.target && /TEXTAREA|SELECT|INPUT/.test(e.target.tagName)) return;
+    const h = keyStack.length ? keyStack[keyStack.length - 1] : BJ.viewKey;
+    if (h && h(e) !== false) { /* behandelt */ }
+  });
+  function openModal(html, cls) { const o = $("#overlay"); o.innerHTML = `<div class="modal ${cls || ""} pop" role="dialog" aria-modal="true">${html}</div>`; o.hidden = false; return o.firstElementChild; }
+  function closeModal() { const o = $("#overlay"); o.hidden = true; o.innerHTML = ""; keyStack = []; }
+  /** Dialog mit Knoepfen; liefert den Wert des gedrueckten Knopfs */
+  function ask(html, buttons, cls) {
+    return new Promise((res) => {
+      const m = openModal(`${html}<div class="row" style="justify-content:flex-end">${buttons.map((b, i) => `<button class="btn ${b.cls || ""}" data-i="${i}">${b.label}</button>`).join("")}</div>`, cls);
+      const done = (i) => { closeModal(); res(buttons[i].v); };
+      m.addEventListener("click", (e) => { const b = e.target.closest("[data-i]"); if (b) done(+b.dataset.i); });
+      keyStack.push((e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); done(buttons.length - 1); } else if (e.key === "Escape") done(0); });
+      const f = m.querySelector(".btn.pri") || m.querySelector(".btn"); if (f) f.focus();
+    });
+  }
+  /** Zifferntasten fuer Zaehlstaende (auch negativ) */
+  function askNumber(o) {
+    return new Promise((res) => {
+      let neg = false, s = "";
+      const m = openModal(`<div class="eyebrow">${o.eyebrow || "Abfrage"}</div><h2>${o.title}</h2>${o.sub ? `<p class="dim">${o.sub}</p>` : ""}
+        <div class="kp-disp" id="kpd">·</div>
+        <div class="kp">${[7, 8, 9, 4, 5, 6, 1, 2, 3].map((n) => `<button data-k="${n}">${n}</button>`).join("")}
+        <button data-k="s" class="k-fn">+/−</button><button data-k="0">0</button><button data-k="b" class="k-fn">⌫</button></div>
+        <button class="btn pri big wide" data-k="ok">Bestätigen</button>`);
+      const disp = $("#kpd", m);
+      const upd = () => { disp.textContent = s === "" ? (neg ? "−" : "·") : (neg && s !== "0" ? "−" : s === "0" ? "" : "+") + s; };
+      const key = (k) => {
+        if (k === "ok") { if (s === "") return; closeModal(); res((neg ? -1 : 1) * parseInt(s, 10)); return; }
+        if (k === "s") neg = !neg; else if (k === "b") s = s.slice(0, -1); else if (s.length < 3) s = s === "0" ? k : s + k;
+        upd();
+      };
+      m.addEventListener("click", (e) => { const b = e.target.closest("[data-k]"); if (b) key(b.dataset.k); });
+      keyStack.push((e) => {
+        if (/^[0-9]$/.test(e.key)) key(e.key); else if (e.key === "-" || e.key === "+") { neg = e.key === "-"; upd(); }
+        else if (e.key === "Backspace") key("b"); else if (e.key === "Enter") key("ok"); else return false;
+        e.preventDefault();
+      });
+    });
+  }
+  function askChoice(o) {
+    return new Promise((res) => {
+      const m = openModal(`<div class="eyebrow">${o.eyebrow || "Abfrage"}</div><h2>${o.title}</h2>${o.sub ? `<p class="dim">${o.sub}</p>` : ""}${o.vis || ""}
+        <div class="opts ${o.cols || ""}">${o.options.map((b, i) => `<button class="btn" data-i="${i}">${b.label}</button>`).join("")}</div>`);
+      m.addEventListener("click", (e) => { const b = e.target.closest("[data-i]"); if (b) { closeModal(); res(o.options[+b.dataset.i].v); } });
+      keyStack.push((e) => { const i = parseInt(e.key, 10) - 1; if (i >= 0 && i < o.options.length) { closeModal(); res(o.options[i].v); } });
+    });
+  }
+
+  // ---------- Ansichten / Lebenszyklus
+  let tok = 0;
+  BJ.enter = () => ++tok;
+  BJ.alive = (t) => t === tok;
+  BJ.stopAll = () => { tok++; BJ.active = false; BJ.viewKey = null; closeModal(); };
+
+  // ---------- Lektions-Ablauf (Info-Schritte und Uebungsfragen)
+  function runLesson(root, L, onExit) {
+    const my = BJ.enter();
+    BJ.active = true;
+    let i = 0, got = 0, q = null, locked = false, miss = 0;
+    const head = () => `<div class="topbar"><button class="x" data-a="x" aria-label="Schließen">✕</button><div class="seg">${L.steps.map((s, k) => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</div><span class="num dim">${i + 1}/${L.steps.length}</span></div>`;
+    function show() {
+      const s = L.steps[i]; got = 0; locked = false;
+      $("#view").scrollTop = 0;
+      if (s.k === "info") {
+        const vis = s.vis ? `<div class="stage">${typeof s.vis === "function" ? s.vis() : s.vis}</div>` : "";
+        root.innerHTML = `<div class="wrap">${head()}<div class="pn hud col"><div class="eyebrow">${esc(L.title)}</div><h2>${s.t}</h2>${vis}<div class="prose">${typeof s.b === "function" ? s.b() : s.b}</div></div>
+          <button class="btn pri big wide" data-a="n">${i === L.steps.length - 1 ? "Abschließen" : "Weiter"}</button></div>`;
+      } else quiz();
+    }
+    function quiz() {
+      const s = L.steps[i]; q = s.gen(); locked = false;
+      root.innerHTML = `<div class="wrap">${head()}<div class="pn hud col"><div class="row nw"><div class="eyebrow">${s.t}</div><div class="sp"></div><span class="chip num">${got} / ${s.need}</span></div>
+        ${q.vis ? `<div class="stage">${q.vis}</div>` : ""}<h3>${q.q}</h3>
+        <div class="opts ${Math.max(...q.opts.map((o) => o.length)) > 16 ? "c1" : q.opts.length === 3 ? "c3" : "c2"}">${q.opts.map((o, k) => `<button class="btn" data-o="${k}">${o}</button>`).join("")}</div><div id="fb"></div></div></div>`;
+    }
+    function answer(k) {
+      if (locked || !q) return; locked = true;
+      const bs = $$("[data-o]", root), s = L.steps[i];
+      if (k === q.ok) {
+        bs[k].classList.add("right"); got++; xp(2);
+        $(".chip", root).textContent = `${got} / ${s.need}`;
+        setTimeout(() => { if (!BJ.alive(my)) return; if (got >= s.need) next(); else quiz(); }, 480);
+      } else {
+        miss++; bs[k].classList.add("wrong"); bs[q.ok].classList.add("right");
+        $("#fb", root).innerHTML = `<div class="fb bad pop"><b>Richtig: ${q.opts[q.ok]}</b><br>${q.why || ""}</div><button class="btn pri wide" data-a="c" style="margin-top:10px">Weiter</button>`;
+      }
+    }
+    function next() {
+      i++;
+      if (i < L.steps.length) return show();
+      S.lessons[L.id] = Date.now(); xp(20); save(); checkAch(); BJ.active = false;
+      root.innerHTML = `<div class="wrap"><div class="pn hud col" style="align-items:center;text-align:center;padding:32px 16px"><div class="eyebrow">Lektion abgeschlossen</div><h1 class="neon">${esc(L.title)}</h1>
+        <p class="dim">${miss === 0 ? "Fehlerfrei." : miss + " Fehler unterwegs. Die Stellen kommen im Drill wieder."}</p>${L.done || ""}</div>
+        <button class="btn pri big wide" data-a="x">Zurück zur Übersicht</button></div>`;
+    }
+    root.onclick = (e) => {
+      const a = e.target.closest("[data-a]"), o = e.target.closest("[data-o]");
+      if (o) return answer(+o.dataset.o);
+      if (!a) return;
+      if (a.dataset.a === "x") { BJ.stopAll(); onExit(); } else if (a.dataset.a === "n") next(); else if (a.dataset.a === "c") quiz();
+    };
+    BJ.viewKey = (e) => {
+      const n = parseInt(e.key, 10);
+      if (n >= 1 && q && n <= q.opts.length && L.steps[i] && L.steps[i].k !== "info") answer(n - 1);
+      else if (e.key === "Enter" || e.key === " ") { const b = $('[data-a="n"],[data-a="c"]', root); if (b) { e.preventDefault(); b.click(); } }
+      else if (e.key === "Escape") { BJ.stopAll(); onExit(); }
+    };
+    show();
+  }
+
+  // ---------- kleine Diagramme
+  function bars(vals, o) {
+    o = o || {}; const W = 300, H = o.h || 90, n = vals.length, mx = Math.max(o.max || 0, ...vals.map((v) => Math.abs(v.v)), 1e-9);
+    const bw = (W - 8) / n, neg = vals.some((v) => v.v < 0), base = neg ? H / 2 : H - 16;
+    let s = `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label || "Diagramm")}">`;
+    s += `<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="#2b5548" stroke-width="1"/>`;
+    vals.forEach((v, k) => {
+      const hh = (Math.abs(v.v) / mx) * (neg ? H / 2 - 14 : H - 30), x = 4 + k * bw, y = v.v >= 0 ? base - hh : base;
+      s += `<rect x="${x + 1}" y="${y}" width="${Math.max(1, bw - 2)}" height="${Math.max(0.5, hh)}" rx="1.5" fill="${v.c || (v.v >= 0 ? "#3dffa8" : "#ff5f77")}" opacity="${v.o || 0.9}"/>`;
+      if (v.l != null) s += `<text x="${x + bw / 2}" y="${H - 3}" text-anchor="middle">${esc(v.l)}</text>`;
+      if (v.t != null) s += `<text x="${x + bw / 2}" y="${v.v >= 0 ? y - 3 : y + hh + 10}" text-anchor="middle" style="fill:#86ad9f">${esc(v.t)}</text>`;
+    });
+    return s + "</svg>";
+  }
+  function ring(frac, label) {
+    const r = 36, c = 2 * Math.PI * r;
+    return `<div class="ring"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="${r}" fill="none" stroke="#13241f" stroke-width="7"/><circle cx="42" cy="42" r="${r}" fill="none" stroke="#3dffa8" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - clamp(frac, 0, 1))}"/></svg><b>${label}</b></div>`;
+  }
+
+  Object.assign(BJ, {
+    $, $$, sleep, ri, pick, clamp, esc, nf, sg, eur, pct, dayKey, shuffle, mmss, median,
+    SUIT, RANK, val, tag, rndCard, cardHTML, handHTML, total, isBJ, totLabel, tagHTML, Shoe,
+    UPL, ACT, ACTL, upIdx, canDoubleHand, advise, costOf, rowFor, rowName, describe, stratTable, LEGEND,
+    trayHTML, shoeHTML, shoeUpdate,
+    load, save, initCloud, push, acc, day, xp, streak, RANKS, rankInfo, ACH, checkAch,
+    toast, openModal, closeModal, ask, askNumber, askChoice, runLesson, bars, ring, CHECKS, chkDone, warnStrip, warnModal, ghLogin, ghLogout, ghUser: () => lsGet(GH.user), ghHasToken: () => !!lsGet(GH.tok),
+    views: {}, DEF, KEY,
+    resetAll() { S = DEF(); BJ.S = S; save(); },
+    importState(str) { const o = JSON.parse(str); if (!o || o.v !== 1) throw new Error("Format"); S = merge(DEF(), o); BJ.S = S; save(); },
+  });
+  load();
+})();
+
+/* Akademie: Lektionen fuer Einsteiger, Strategie-Drill, Strategietabelle. */
+(function () {
+  "use strict";
+  const B = window.BJ, D = B.DATA;
+  const { $, ri, pick, rndCard, cardHTML, handHTML, total, val, ACT, UPL, esc, nf, pct } = B;
+
+  // ---------- Hand-Erzeuger
+  const mkHard = (t, allowPair) => {
+    const lo = Math.max(2, t - 10), hi = Math.min(10, t - 2); let c;
+    for (let k = 0; k < 40; k++) { c = ri(lo, hi); if (allowPair || c !== t - c) break; }
+    return B.shuffle([rndCard(c), rndCard(t - c)]);
+  };
+  const mkSoft = (v) => B.shuffle([rndCard(1), rndCard(v - 11)]);
+  const mkPair = (c) => [rndCard(c), rndCard(c)];
+  function mkTotal(t, n, noAce) {
+    for (let k = 0; k < 2000; k++) {
+      const cs = []; for (let j = 0; j < n; j++) cs.push(rndCard(noAce ? ri(2, 10) : undefined));
+      const tt = total(cs); if (tt.v === t && !(n === 2 && t === 21)) return cs;
+    }
+    return mkHard(Math.min(t, 20), true);
+  }
+  const vs = (player, dealer) => `<div class="lbl">Bank</div>${handHTML(dealer)}<div class="lbl" style="margin-top:6px">Du</div>${handHTML(player)}`;
+  const one = (cards, lbl) => `${lbl ? `<div class="lbl">${lbl}</div>` : ""}${handHTML(cards)}`;
+  const names = (cs) => cs.map((c) => B.RANK[c.r]).join(" + ");
+
+  // ---------- Fragen-Generatoren
+  function qTotal() {
+    let cs;
+    do { const n = ri(2, 4); cs = []; for (let j = 0; j < n; j++) cs.push(rndCard(Math.random() < 0.28 ? 1 : undefined)); } while (total(cs).hard > 21);
+    const t = total(cs), set = new Set([t.v]);
+    const hasAce = cs.some((c) => c.r === 1);
+    if (hasAce) set.add(t.soft ? t.hard : t.hard + 10);
+    for (const d of [1, -1, 10, -10, 2, -2]) { if (set.size >= 4) break; const x = t.v + d; if (x > 3 && x < 32) set.add(x); }
+    const opts = [...set].sort((a, b) => a - b);
+    return { vis: one(cs, "Deine Hand"), q: "Wie viel zählt diese Hand?", opts: opts.map(String), ok: opts.indexOf(t.v),
+      why: `${names(cs)}. Bilder zählen 10${hasAce ? ", das Ass zählt " + (t.soft ? "hier 11, weil es passt" : "hier 1, weil 11 zu viel wäre") : ""}.` };
+  }
+  function qIsBJ() {
+    const k = ri(0, 5);
+    const cs = k < 2 ? B.shuffle([rndCard(1), rndCard(10)]) : k === 2 ? mkTotal(21, 3, true) : k === 3 ? [rndCard(1), rndCard(9)] : k === 4 ? [rndCard(10), rndCard(10)] : mkTotal(21, 3);
+    const yes = B.isBJ(cs);
+    return { vis: one(cs, "Deine Hand"), q: "Ist das ein Black Jack?", opts: ["Ja", "Nein"], ok: yes ? 0 : 1,
+      why: yes ? "Ass plus Zehnerkarte mit den ersten zwei Karten." : cs.length > 2 ? "21 mit drei Karten ist eine normale 21. Black Jack gibt es nur mit den ersten zwei Karten." : "Ein Black Jack braucht genau ein Ass und eine Zehnerkarte." };
+  }
+  function qDealerDraws() {
+    const t = pick([12, 13, 14, 15, 16, 16, 17, 17, 17, 18, 19, 20]);
+    const cs = Math.random() < 0.25 && t >= 13 && t <= 20 ? mkSoft(t) : mkTotal(t, pick([2, 2, 3]), true);
+    const tt = total(cs), yes = tt.v < 17;
+    return { vis: one(cs, "Bank"), q: `Die Bank hat ${tt.soft ? "Soft " : ""}${tt.v}. Muss sie noch eine Karte ziehen?`, opts: ["Ja, sie zieht", "Nein, sie steht"], ok: yes ? 0 : 1,
+      why: "Die Bank zieht bis einschließlich 16 und steht ab 17. Das gilt auch für Soft 17." };
+  }
+  function qWho() {
+    const k = pick(["pb", "pb", "db", "hi", "lo", "eq", "bjw", "bjp", "bjl"]);
+    let p, d, ok, why;
+    const bust = () => { const a = mkTotal(pick([13, 14, 15, 16]), 2, true); a.push(rndCard(pick([9, 10, 10]))); return a; };
+    if (k === "pb") { p = bust(); d = Math.random() < 0.4 ? bust() : mkTotal(pick([17, 18, 19, 20]), 2, true); ok = 3; why = "Du hast dich überkauft. Dein Einsatz ist weg, egal was die Bank danach zieht."; }
+    else if (k === "db") { p = mkTotal(pick([13, 15, 17, 19]), 2, true); d = bust(); ok = 0; why = "Die Bank hat sich überkauft. Alle Hände, die noch im Spiel sind, gewinnen."; }
+    else if (k === "hi") { const a = ri(18, 20); p = mkTotal(a + 1 > 21 ? 21 : a + 1, a + 1 === 21 ? 3 : 2, true); d = mkTotal(a - 1, 2, true); ok = 0; why = "Du bist näher an 21 als die Bank."; }
+    else if (k === "lo") { const a = ri(18, 20); p = mkTotal(a - 1, 2, true); d = mkTotal(a, pick([2, 3]), true); ok = 3; why = "Die Bank ist näher an 21."; }
+    else if (k === "eq") { const a = ri(17, 20); p = mkTotal(a, 2, true); d = mkTotal(a, pick([2, 3]), true); ok = 2; why = "Gleichstand: Du behältst deinen Einsatz."; }
+    else if (k === "bjw") { p = B.shuffle([rndCard(1), rndCard(10)]); d = Math.random() < 0.5 ? mkTotal(21, 3, true) : mkTotal(pick([18, 19, 20]), 2, true); ok = 1; why = "Black Jack schlägt jede andere Hand, auch eine 21 mit drei Karten."; }
+    else if (k === "bjp") { p = B.shuffle([rndCard(1), rndCard(10)]); d = B.shuffle([rndCard(1), rndCard(10)]); ok = 2; why = "Black Jack gegen Black Jack ist unentschieden."; }
+    else { p = mkTotal(21, 3, true); d = B.shuffle([rndCard(1), rndCard(10)]); ok = 3; why = "Der Black Jack der Bank schlägt deine 21 aus drei Karten."; }
+    return { vis: vs(p, d), q: `Du hast ${total(p).v}, die Bank ${total(d).v}. Was passiert?`, opts: ["Du gewinnst 1:1", "Black Jack: 3:2", "Unentschieden", "Du verlierst"], ok, why };
+  }
+  function qCanDouble() {
+    const k = ri(0, 5); let cs;
+    if (k <= 1) cs = mkHard(pick([9, 10, 11]), true); else if (k === 2) cs = mkHard(pick([8, 12, 13]), true); else if (k === 3) cs = mkSoft(pick([17, 18, 19])); else if (k === 4) cs = mkTotal(pick([9, 10, 11]), 3, true); else cs = mkHard(pick([7, 14]), true);
+    const yes = B.canDoubleHand(cs), t = total(cs);
+    return { vis: one(cs, "Deine Hand"), q: "Darfst du hier verdoppeln?", opts: ["Ja", "Nein"], ok: yes ? 0 : 1,
+      why: cs.length > 2 ? "Verdoppeln geht nur mit den ersten zwei Karten." : t.soft ? "Bei diesen Regeln zählt nur eine harte 9, 10 oder 11." : `Du hast ${t.v}. Erlaubt ist Verdoppeln nur bei 9, 10 oder 11.` };
+  }
+  const qStatic = (list) => () => { const q = pick(list); return { vis: q.vis ? q.vis() : "", q: q.q, opts: q.opts, ok: q.ok, why: q.why }; };
+  function cellHand(cat, key) { return cat === "p" ? mkPair(key) : cat === "s" ? mkSoft(key) : mkHard(key, false); }
+  function qStrat(cells) {
+    return () => {
+      const c = pick(cells), i = ri(0, 9), up = i === 9 ? 1 : i + 2, cs = cellHand(c[0], c[1]);
+      const opts = c[0] === "p" ? ["Karte", "Rest", "Verdoppeln", "Teilen"] : c[0] === "s" ? ["Karte", "Rest"] : ["Karte", "Rest", "Verdoppeln"];
+      const a = B.rowFor(c[0], c[1])[i];
+      return { vis: vs(cs, [rndCard(up)]), q: `${B.rowName(c[0], c[1])} gegen ${UPL[i]}. Was tust du?`, opts, ok: opts.indexOf(ACT[a]),
+        why: `${B.rowName(c[0], c[1])}: ${B.describe(B.rowFor(c[0], c[1]))}.` };
+    };
+  }
+  const rules = (cat, keys) => "<ul>" + keys.map((k) => `<li><b>${B.rowName(cat, k).replace(/ \(.*\)/, "")}</b>: ${B.describe(B.rowFor(cat, k))}</li>`).join("") + "</ul>";
+  const tbl = (cat, keys) => `<div style="width:100%;max-width:520px">${B.stratTable(cat, keys)}</div>`;
+  const H = (ks) => ks.map((k) => ["h", k]), Sf = (ks) => ks.map((k) => ["s", k]), P = (ks) => ks.map((k) => ["p", k]);
+
+  // ---------- Lektionen
+  const LESSONS = [
+    { id: "a1", title: "Ziel und Kartenwerte", sub: "Was eine Hand zählt", min: 3, steps: [
+      { k: "info", t: "Worum es geht", vis: () => vs([rndCard(10), rndCard(9)], [rndCard(10), rndCard(7)]),
+        b: "<p>Du spielst <b>nur gegen die Bank</b>, nie gegen die anderen am Tisch.</p><p>Es gewinnt, wer am Ende <b>näher an 21</b> ist. Wer über 21 kommt, hat sich <b>überkauft</b> und verliert sofort.</p><p>Im Bild: Du hast 19, die Bank 17. Du gewinnst deinen Einsatz dazu.</p>" },
+      { k: "info", t: "Kartenwerte", vis: () => handHTML([rndCard(7), rndCard(12), rndCard(1)], "wide"),
+        b: "<p>Karten von 2 bis 10 zählen ihren Zahlwert.</p><p><b>Bube (J), Dame (Q) und König (K) zählen 10.</b></p><p>Das <b>Ass zählt 11 oder 1</b>, je nachdem, was besser passt.</p>" },
+      { k: "info", t: "Weiche und harte Hand", vis: () => handHTML([rndCard(1), rndCard(6)], "wide"),
+        b: "<p>Zählt ein Ass als 11, heißt die Hand <b>weich</b> (Soft). Ass + 6 ist Soft 17.</p><p>Mit einer weichen Hand kannst du dich mit der nächsten Karte nicht überkaufen: Kommt eine 10, zählt das Ass einfach 1 und du hast eine <b>harte</b> 17.</p>" },
+      { k: "quiz", t: "Übung: Handwert", need: 8, gen: qTotal },
+      { k: "info", t: "Black Jack", vis: () => handHTML([rndCard(1), rndCard(13)], "wide"),
+        b: "<p>Ass plus Zehnerkarte mit den <b>ersten zwei Karten</b> ist ein Black Jack.</p><p>Er schlägt jede andere 21 und zahlt <b>3:2</b>: Für 10 € Einsatz bekommst du 15 € Gewinn.</p>" },
+      { k: "quiz", t: "Übung: Black Jack erkennen", need: 5, gen: qIsBJ },
+    ] },
+    { id: "a2", title: "Ablauf und Regeln der Bank", sub: "Wer wann zieht und wer gewinnt", min: 4, steps: [
+      { k: "info", t: "So läuft eine Runde",
+        b: "<ul><li>Du setzt deinen Einsatz auf deine Box.</li><li>Jede Box bekommt eine offene Karte, zuletzt die Bank.</li><li>Jede Box bekommt eine zweite Karte. <b>Die Bank hat weiter nur eine.</b></li><li>Die Boxen sind der Reihe nach dran: Karte oder Rest.</li><li>Zuletzt zieht die Bank ihre Karten.</li></ul><p style=\"margin-top:10px\">In deutschen Spielbanken liegen alle Karten offen. Das ist später fürs Zählen wichtig.</p>" },
+      { k: "info", t: "Die Bank hat keine Wahl", vis: () => one(mkTotal(16, 2, true), "Bank hat 16: muss ziehen"),
+        b: "<p>Der Dealer entscheidet nichts. Die Regel lautet:</p><p><b>Die Bank zieht bis einschließlich 16 und steht ab 17.</b></p><p>Das gilt auch dann, wenn du nur 15 hast und die Bank mit 16 schon vorne liegt.</p>" },
+      { k: "quiz", t: "Übung: Zieht die Bank?", need: 6, gen: qDealerDraws },
+      { k: "info", t: "Abrechnung",
+        b: "<ul><li>Näher an 21 als die Bank: <b>Gewinn 1:1</b>.</li><li>Black Jack: <b>Gewinn 3:2</b>.</li><li>Gleichstand: Einsatz bleibt.</li><li>Bank überkauft sich: Alle verbliebenen Hände gewinnen.</li></ul><p style=\"margin-top:10px\">Der Haken: <b>Du bist zuerst dran.</b> Überkaufst du dich, ist dein Einsatz weg, auch wenn sich die Bank danach ebenfalls überkauft. Daher kommt der Hausvorteil.</p>" },
+      { k: "quiz", t: "Übung: Wer gewinnt?", need: 8, gen: qWho },
+      { k: "info", t: "Schwache und starke Bankkarten",
+        vis: () => `<div style="width:100%;max-width:440px">${B.bars(D.ups.map((u, i) => ({ v: D.dealer[u][5], l: UPL[i], t: Math.round(D.dealer[u][5] * 100), c: i <= 4 ? "#3dffa8" : "#ff5f77" })), { label: "Wie oft sich die Bank überkauft, je erster Karte" })}</div><div class="lbl">Bank überkauft sich in … % der Fälle</div>`,
+        b: "<p>Zeigt die Bank eine <b>4, 5 oder 6</b>, überkauft sie sich in rund 40 % der Fälle. Mit <b>7 bis Ass</b> passiert das viel seltener.</p><p>Fast die ganze Strategie folgt aus diesem Bild: Gegen schwache Bankkarten riskierst du nichts, gegen starke musst du ziehen.</p>" },
+    ] },
+    { id: "a3", title: "Deine Aktionen", sub: "Karte, Rest, Verdoppeln, Teilen", min: 4, steps: [
+      { k: "info", t: "Karte oder Rest", b: "<p><b>Karte:</b> Du nimmst eine weitere Karte. Das geht so oft du willst, solange du nicht über 21 kommst.</p><p><b>Rest:</b> Du bleibst bei deinem Wert stehen.</p>" },
+      { k: "info", t: "Verdoppeln", vis: () => one(mkHard(11, true), "11: verdoppeln erlaubt"),
+        b: "<p>Du verdoppelst deinen Einsatz und bekommst dafür <b>genau eine</b> Karte.</p><p>In den Merkur-Spielbanken geht das nur, wenn deine <b>ersten zwei Karten zusammen 9, 10 oder 11</b> ergeben.</p>" },
+      { k: "quiz", t: "Übung: Verdoppeln erlaubt?", need: 6, gen: qCanDouble },
+      { k: "info", t: "Teilen", vis: () => one(mkPair(8), "Zwei Achten"),
+        b: "<p>Zwei gleichwertige Karten darfst du <b>teilen</b>: Aus einer Hand werden zwei, jede mit eigenem Einsatz.</p><ul><li>Auf geteilte Asse gibt es nur je eine Karte.</li><li>Ass plus Zehn nach dem Teilen ist 21, kein Black Jack.</li><li>Nach dem Teilen darfst du verdoppeln, wenn die Hand 9, 10 oder 11 zeigt.</li></ul>" },
+      { k: "info", t: "Versicherung: nie", vis: () => one([rndCard(1)], "Bank zeigt ein Ass"),
+        b: `<p>Zeigt die Bank ein Ass, bietet der Dealer eine Versicherung gegen ihren Black Jack an.</p><p>Sie kostet im Schnitt <b>${nf(-D.insuranceEV * 100, 1)} %</b> des Versicherungseinsatzes. Die Regel ist einfach: <b>nie nehmen</b>.</p>` },
+      { k: "info", t: "Nebenwetten", b: "<p>Auf dem Tisch gibt es Zusatzfelder wie Super Jack, Silver Jack, Bust oder Perfect Pairs.</p><p>Ohne Zählen verlieren sie alle mehr als das Hauptspiel. <b>Eine Ausnahme</b> lernst du später: Silver Jack bei gutem Zählstand.</p>" },
+      { k: "quiz", t: "Übung: Regeln", need: 4, gen: qStatic([
+        { q: "Die Bank zeigt ein Ass. Nimmst du die Versicherung?", opts: ["Nein", "Ja"], ok: 0, why: "Die Versicherung verliert auf Dauer. Regel: nie.", vis: () => one([rndCard(1)], "Bank") },
+        { q: "Du teilst zwei Asse und bekommst einen König dazu. Was hast du?", opts: ["21, kein Black Jack", "Black Jack mit 3:2"], ok: 0, why: "Nach dem Teilen zählt Ass plus Zehn als normale 21.", vis: () => one([rndCard(1), rndCard(13)], "Geteilte Hand") },
+        { q: "Du hast 5 + 3 + 2 = 10. Darfst du verdoppeln?", opts: ["Nein", "Ja"], ok: 0, why: "Verdoppeln geht nur mit den ersten zwei Karten.", vis: () => one([rndCard(5), rndCard(3), rndCard(2)], "Deine Hand") },
+        { q: "Wie viele Karten bekommst du nach dem Verdoppeln?", opts: ["Genau eine", "So viele ich will"], ok: 0, why: "Verdoppeln heißt: doppelter Einsatz, genau eine Karte." },
+        { q: "Du hast dich überkauft, danach überkauft sich auch die Bank. Ergebnis?", opts: ["Ich verliere", "Unentschieden"], ok: 0, why: "Wer sich zuerst überkauft, verliert sofort." },
+      ]) },
+    ] },
+    { id: "a4", title: "Basisstrategie: harte Hände", sub: "Die Tabelle in vier Blöcken", min: 6, steps: [
+      { k: "info", t: "Was die Basisstrategie ist",
+        b: `<p>Für jede Kombination aus deiner Hand und der Bankkarte gibt es eine rechnerisch beste Aktion. Für genau diese Regeln ist sie exakt ausgerechnet.</p><p>Wer sie fehlerfrei spielt, verliert im Schnitt nur <b>${nf(-D.edgeBasic * 100, 2)} %</b> pro Runde. Spielen nach Gefühl kostet ein Vielfaches.</p><p>Du lernst die Tabelle in Blöcken. Jeder Block hat eine einfache Regel.</p>` },
+      { k: "info", t: "Block 1: die klaren Fälle", vis: () => tbl("h", [17, 8]) + B.LEGEND,
+        b: "<p><b>17 oder mehr: immer Rest.</b> Das Risiko, sich zu überkaufen, ist zu groß.</p><p><b>8 oder weniger: immer Karte.</b> Du kannst dich nicht überkaufen.</p>" },
+      { k: "info", t: "Block 2: 12 bis 16", vis: () => tbl("h", [16, 15, 14, 13, 12]) + B.LEGEND,
+        b: () => `<p>Das sind die unangenehmen Hände. Die Regel folgt aus der Bankkarte:</p><p><b>Gegen 2 bis 6 Rest</b>, weil sich die Bank oft überkauft. <b>Gegen 7 bis Ass Karte</b>, weil die Bank meist 17 oder mehr erreicht.</p><p>Einzige Ausnahme: <b>12 gegen 2 und 3 Karte.</b></p>${rules("h", [16, 12])}` },
+      { k: "quiz", t: "Übung: 12 bis 16", need: 10, gen: qStrat(H([12, 13, 14, 15, 16])) },
+      { k: "info", t: "Block 3: 9, 10, 11", vis: () => tbl("h", [11, 10, 9]) + B.LEGEND,
+        b: () => `<p>Hier liegst du vorn und verdoppelst:</p>${rules("h", [11, 10, 9])}<p style="margin-top:10px">Gegen 10 und Ass wird <b>nicht</b> verdoppelt: Die Bank hat keine verdeckte Karte. Zieht sie am Ende einen Black Jack, verlierst du auch den verdoppelten Einsatz.</p>` },
+      { k: "quiz", t: "Übung: 9, 10, 11", need: 8, gen: qStrat(H([9, 10, 11])) },
+      { k: "quiz", t: "Gemischt: alle harten Hände", need: 12, gen: qStrat(H([8, 9, 10, 11, 12, 12, 13, 14, 15, 16, 16, 17])) },
+    ] },
+    { id: "a5", title: "Weiche Hände und Paare", sub: "Der Rest der Tabelle", min: 6, steps: [
+      { k: "info", t: "Weiche Hände", vis: () => tbl("s", [20, 19, 18, 17, 16, 15, 14, 13]) + B.LEGEND,
+        b: () => `<p>Mit einem Ass als 11 gibt es nur drei Regeln:</p><ul><li><b>A,8 und A,9: Rest.</b></li><li><b>A,7 (Soft 18):</b> ${B.describe(D.soft[18])}.</li><li><b>A,2 bis A,6: Karte.</b> Du kannst dich nicht überkaufen.</li></ul><p style="margin-top:10px">Verdoppeln gibt es mit weichen Händen bei diesen Regeln nicht.</p>` },
+      { k: "quiz", t: "Übung: weiche Hände", need: 8, gen: qStrat(Sf([17, 18, 18, 18, 19, 16, 15])) },
+      { k: "info", t: "Paare", vis: () => tbl("p", [1, 10, 9, 8, 7, 6, 5, 4, 3, 2]) + B.LEGEND,
+        b: () => `<p>Die wichtigsten Merksätze:</p><ul><li><b>Asse und Achten teilen</b>, außer gegen die stärksten Bankkarten.</li><li><b>Zehner nie teilen.</b> 20 ist fast unschlagbar.</li><li><b>Fünfer nie teilen.</b> Zwei Fünfen sind eine 10: verdoppeln.</li></ul>${rules("p", [1, 9, 8, 7, 6, 4, 3, 2])}` },
+      { k: "quiz", t: "Übung: Paare", need: 10, gen: qStrat(P([1, 2, 3, 4, 5, 6, 7, 8, 8, 9, 9, 10])) },
+      { k: "quiz", t: "Abschluss: alles gemischt", need: 15, gen: qStrat(H([9, 10, 11, 12, 13, 14, 15, 16]).concat(Sf([17, 18, 19]), P([1, 4, 6, 7, 8, 9]))) },
+    ], done: "<p class=\"dim\">Als Nächstes festigt der Strategie-Drill die Tabelle, bis sie ohne Nachdenken sitzt.</p>" },
+    { id: "a6", title: "Silver Jack und der Zählstand", sub: "Warum die Methode funktioniert", min: 3, steps: [
+      { k: "info", t: "Die Wette", vis: () => one([rndCard(1), rndCard(12)], "Bank zieht Black Jack: Silver Jack gewinnt"),
+        b: "<p><b>Silver Jack</b> ist eine Nebenwette darauf, dass die <b>Bank</b> einen Black Jack zieht. Sie zahlt <b>19:1</b>.</p><p>Der Einsatz ist genau das Tischminimum und muss vor der ersten Karte liegen.</p>" },
+      { k: "info", t: "Normalerweise ein schlechtes Geschäft",
+        b: `<p>Im frischen Schlitten zieht die Bank in <b>${nf(D.pBJ * 100, 2)} %</b> der Runden einen Black Jack. Damit sich 19:1 lohnt, bräuchte es <b>5 %</b>.</p><p>Wer die Wette blind setzt, verliert im Schnitt 5 % pro Einsatz.</p>` },
+      { k: "info", t: "Aber die Chance schwankt",
+        vis: () => `<div style="width:100%;max-width:460px">${B.bars(D.silverByTC.filter((x) => x[0] >= -4 && x[0] <= 6).map((x) => ({ v: x[2], l: B.sg(x[0]), t: B.sg(Math.round(x[2] * 100)) })), { h: 120, label: "Erwartungswert von Silver Jack je True Count" })}</div><div class="lbl">Erwartungswert in % je True Count</div>`,
+        b: "<p>Ein Black Jack braucht ein <b>Ass</b> und eine <b>Zehnerkarte</b>. Sind im Rest des Schlittens überdurchschnittlich viele davon, steigt die Chance deutlich.</p><p>Der <b>Zählstand</b> misst genau das. Ab einem True Count von +1 liegt die Wette im Plus, bei +3 schon bei rund +10 %.</p>" },
+      { k: "info", t: "Die ganze Methode",
+        b: "<ul><li><b>Hauptspiel:</b> Basisstrategie, immer das Tischminimum.</li><li><b>Zählen:</b> ein einziger Zählstand über alle offenen Karten.</li><li><b>Silver Jack:</b> nur setzen, wenn der Zählstand mindestens so hoch ist wie die Zahl der verbleibenden Decks.</li><li><b>Versicherung:</b> nie.</li></ul><p style=\"margin-top:10px\">Das Hauptspiel kostet dich ein wenig. Die Nebenwette bringt bei gutem Zählstand ein Vielfaches davon zurück.</p>" },
+      { k: "quiz", t: "Übung: die Methode", need: 3, gen: qStatic([
+        { q: "Wann setzt du Silver Jack?", opts: ["Zählstand ≥ verbleibende Decks", "In jeder Runde", "Nach einer Verlustserie"], ok: 0, why: "Nur bei gutem Zählstand ist die Wette im Plus." },
+        { q: "Frischer Schlitten, erste Runde: Silver Jack setzen?", opts: ["Nein", "Ja"], ok: 0, why: "Bei Zählstand 0 verliert die Wette rund 5 %." },
+        { q: "Wie hoch ist der Einsatz auf Silver Jack?", opts: ["Genau das Tischminimum", "So viel wie möglich"], ok: 0, why: "Die Regeln erlauben nur das Tischminimum." },
+        { q: "Was misst der Zählstand?", opts: ["Ob viele Asse und Zehner übrig sind", "Wie oft ich zuletzt gewonnen habe"], ok: 0, why: "Gefallene Karten fehlen im Rest. Der Zählstand hält fest, was übrig ist." },
+      ]) },
+    ], done: "<p class=\"dim\">Weiter im Bereich Zählen: Dort lernst du den Zählstand von Grund auf.</p>" },
+  ];
+
+  // ---------- Strategie-Drill (adaptiv: Fehler kommen oefter wieder)
+  const CELLS = [];
+  for (const k of [8, 9, 10, 11, 12, 13, 14, 15, 16, 17]) for (let i = 0; i < 10; i++) CELLS.push({ c: "h", k, i, b: k === 8 || k === 17 ? 0.25 : 1 });
+  for (const k of [13, 14, 15, 16, 17, 18, 19, 20]) for (let i = 0; i < 10; i++) CELLS.push({ c: "s", k, i, b: k === 18 ? 1.2 : k === 17 ? 0.6 : 0.3 });
+  for (const k of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) for (let i = 0; i < 10; i++) CELLS.push({ c: "p", k, i, b: k === 10 ? 0.25 : 1 });
+  const ck = (x) => x.c + x.k + ":" + x.i;
+  const cst = (x) => B.S.strat.cells[ck(x)] || [0, 0, 1];
+
+  function drill(root, exit) {
+    const my = B.enter(); B.active = true;
+    let filt = "all", cur = null, locked = false, t0 = 0, run = 0;
+    function nextCell() {
+      const pool = CELLS.filter((x) => filt === "all" || (filt === "weak" ? cst(x)[1] > 0 && cst(x)[2] > 1 : x.c === filt));
+      const src = pool.length ? pool : CELLS;
+      let sum = 0; for (const x of src) sum += x.b * cst(x)[2];
+      let r = Math.random() * sum;
+      for (const x of src) { r -= x.b * cst(x)[2]; if (r <= 0) return x; }
+      return src[0];
+    }
+    function draw() {
+      const x = nextCell(), up = x.i === 9 ? 1 : x.i + 2, cards = cellHand(x.c, x.k);
+      const adv = B.advise(cards, up, true);
+      cur = { x, up, cards, adv, upc: rndCard(up) }; locked = false; t0 = performance.now();
+      const S = B.S.strat, n = Math.min(S.recent.length, 50);
+      const chips = [["all", "Alle"], ["h", "Hart"], ["s", "Weich"], ["p", "Paare"], ["weak", "Meine Fehler"]].map(([v, l]) => `<button class="chip ${filt === v ? "on" : ""}" data-f="${v}">${l}</button>`).join("");
+      root.innerHTML = `<div class="wrap"><div class="topbar"><button class="x" data-a="x" aria-label="Schließen">✕</button><h2 class="sp">Strategie-Drill</h2><button class="btn sm ghost" data-a="t">Tabelle</button></div>
+        <div class="row">${chips}</div>
+        <div class="hudline"><span>Serie <b>${run}</b></span><span>Trefferquote <b>${n ? pct(B.acc(S.recent, 50)) : "–"}</b> (letzte ${n})</span><span>⌀ <b>${S.rt.length ? nf(B.median(S.rt.slice(-50)) / 1000, 1) : "–"} s</b></span></div>
+        <div class="stage">${vs(cards, [cur.upc])}<div class="tot">${B.rowName(x.c, x.k).replace(/ \(.*\)/, "")} gegen ${UPL[x.i]}</div></div>
+        <div class="opts c4" id="acts">${["H", "S", "D", "P"].map((a) => `<button class="btn" data-o="${a}" ${(a === "D" && !adv.canDouble) || (a === "P" && !adv.pair) ? "disabled" : ""}>${ACT[a]}</button>`).join("")}</div>
+        <div id="fb"></div></div>`;
+    }
+    function answer(a) {
+      if (locked || !cur) return; locked = true;
+      const S = B.S.strat, ok = a === cur.adv.best, st = cst(cur.x).slice();
+      B.push(S.recent, ok ? 1 : 0, 300); if (ok) B.push(S.rt, Math.round(performance.now() - t0), 100);
+      if (ok) { st[0]++; st[2] = Math.max(0.3, st[2] * 0.6); run++; B.xp(1); } else { st[1]++; st[2] = Math.min(12, st[2] * 3); run = 0; }
+      S.cells[ck(cur.x)] = st; B.save(); B.checkAch();
+      const bs = B.$$("[data-o]", root);
+      bs.find((b) => b.dataset.o === cur.adv.best).classList.add("right");
+      if (ok) setTimeout(() => B.alive(my) && draw(), 420);
+      else {
+        bs.find((b) => b.dataset.o === a).classList.add("wrong");
+        const cost = B.costOf(cur.adv, a);
+        $("#fb", root).innerHTML = `<div class="fb bad pop"><b>Richtig: ${ACT[cur.adv.best]}</b><br>${B.rowName(cur.x.c, cur.x.k)}: ${B.describe(B.rowFor(cur.x.c, cur.x.k))}.<br><span class="dim">Dieser Fehler kostet im Schnitt ${nf(cost * 100, 1)} % des Einsatzes.</span></div><button class="btn pri wide" data-a="c" style="margin-top:10px">Weiter</button>`;
+      }
+    }
+    root.onclick = (e) => {
+      const o = e.target.closest("[data-o]"), f = e.target.closest("[data-f]"), a = e.target.closest("[data-a]");
+      if (o) return answer(o.dataset.o);
+      if (f) { filt = f.dataset.f; return draw(); }
+      if (!a) return;
+      if (a.dataset.a === "x") { B.stopAll(); exit(); } else if (a.dataset.a === "c") draw(); else if (a.dataset.a === "t") { B.stopAll(); table(root, () => drill(root, exit)); }
+    };
+    B.viewKey = (e) => {
+      const m = { k: "H", r: "S", v: "D", t: "P", "1": "H", "2": "S", "3": "D", "4": "P" }[e.key.toLowerCase()];
+      if (m && !locked) { const b = $(`[data-o="${m}"]`, root); if (b && !b.disabled) answer(m); }
+      else if ((e.key === "Enter" || e.key === " ") && locked) { const b = $('[data-a="c"]', root); if (b) { e.preventDefault(); b.click(); } }
+      else if (e.key === "Escape") { B.stopAll(); exit(); }
+    };
+    draw();
+  }
+
+  function table(root, exit) {
+    B.enter();
+    const cell = (c, k, i) => { const s = B.S.strat.cells[c + k + ":" + i]; return !s ? "m0" : s[1] > 0 && s[2] > 1 ? "mbad" : s[0] >= 2 ? "mok" : ""; };
+    root.innerHTML = `<div class="wrap"><div class="topbar"><button class="x" data-a="x" aria-label="Zurück">✕</button><h2>Strategietabelle</h2></div>
+      <p class="dim">Merkur-Regeln: 6 Decks, Bank steht ab 17, keine verdeckte Bankkarte, Verdoppeln nur bei 9, 10, 11. Spalten = Karte der Bank.</p>${B.LEGEND}
+      <div class="grid two"><div class="pn col"><h3>Harte Hände</h3>${B.stratTable("h", [17, 16, 15, 14, 13, 12, 11, 10, 9, 8], { cell })}</div>
+      <div class="pn col"><h3>Weiche Hände</h3>${B.stratTable("s", [20, 19, 18, 17, 16, 15, 14, 13], { cell })}<h3 style="margin-top:8px">Paare</h3>${B.stratTable("p", [1, 10, 9, 8, 7, 6, 5, 4, 3, 2], { cell })}</div></div>
+      <p class="mute" style="font-size:13px">Blass = im Drill noch nicht gesehen · grüner Rand = sitzt · roter Rand = zuletzt falsch</p></div>`;
+    root.onclick = (e) => { if (e.target.closest('[data-a="x"]')) exit(); };
+    B.viewKey = (e) => { if (e.key === "Escape") exit(); };
+  }
+
+  // ---------- Uebersicht
+  function hub(root) {
+    B.stopAll();
+    const S = B.S, n = S.strat.recent.length;
+    root.innerHTML = `<div class="wrap"><div><div class="eyebrow">Akademie</div><h1>Blackjack von Grund auf</h1><p class="dim">Sechs kurze Lektionen. Jede erklärt erst und lässt dich dann sofort üben.</p></div>
+      <div class="list">${LESSONS.map((L, i) => `<button class="item ${S.lessons[L.id] ? "done" : ""}" data-l="${i}"><div class="ic">${S.lessons[L.id] ? "✓" : i + 1}</div><div class="tx"><b>${L.title}</b><span>${L.sub}</span></div><div class="st">ca. ${L.min} min</div></button>`).join("")}</div>
+      <div class="eyebrow" style="margin-top:6px">Festigen</div>
+      <div class="list"><button class="item ${n >= 100 && B.acc(S.strat.recent, 100) >= 0.95 ? "done" : ""}" data-a="d"><div class="ic">S</div><div class="tx"><b>Strategie-Drill</b><span>Hand gegen Bankkarte. Fehler kommen öfter wieder.</span></div><div class="st">${n ? pct(B.acc(S.strat.recent, 100)) + "<br>" + n + " Fragen" : "neu"}</div></button>
+      <button class="item" data-a="t"><div class="ic">T</div><div class="tx"><b>Strategietabelle</b><span>Die ganze Tabelle mit deinem Lernstand</span></div></button>
+      <button class="item" data-a="g"><div class="ic">▶</div><div class="tx"><b>Geführtes Spiel</b><span>Echte Runden am Tisch, mit Hinweisen zu jeder Entscheidung</span></div></button></div></div>`;
+    root.onclick = (e) => {
+      const l = e.target.closest("[data-l]"), a = e.target.closest("[data-a]");
+      if (l) return B.runLesson(root, LESSONS[+l.dataset.l], () => hub(root));
+      if (!a) return;
+      if (a.dataset.a === "d") drill(root, () => hub(root)); else if (a.dataset.a === "t") table(root, () => hub(root)); else if (a.dataset.a === "g") B.go("casino", "guided");
+    };
+  }
+
+  B.LESSONS = LESSONS;
+  B.views.akademie = { render(root, sub) { if (sub === "drill") drill(root, () => hub(root)); else if (sub && sub[0] === "a") { const L = LESSONS.find((x) => x.id === sub); B.runLesson(root, L, () => hub(root)); } else hub(root); } };
+})();
+
+/* Zaehl-Training: Lektion, Einzelkarten, Gruppen, Deck-Lauf mit verdeckten Abfragen, Tempo-Test, Decks schaetzen, Setz-Entscheidung. */
+(function () {
+  "use strict";
+  const B = window.BJ, D = B.DATA;
+  const { $, ri, pick, rndCard, cardHTML, handHTML, tag, sg, nf, pct, sleep } = B;
+  const sumTags = (cs) => cs.reduce((a, c) => a + tag(c), 0);
+  const withTags = (cs) => `<div class="row" style="justify-content:center;gap:8px">${cs.map((c) => `<div>${cardHTML(c)}${B.tagHTML(c)}</div>`).join("")}</div>`;
+
+  // ---------- Lektion
+  function qSingle() {
+    const c = rndCard(pick([1, 1, 10, 10, 10, 2, 3, 4, 5, 6, 7, 8, 9, 9])), t = tag(c), opts = ["+1", "−1", "−4"];
+    return { vis: handHTML([c]), q: "Welchen Zählwert hat diese Karte?", opts, ok: t === 1 ? 0 : t === -1 ? 1 : 2, why: "2 bis 9 zählen +1, Zehner und Bilder −1, das Ass −4." };
+  }
+  function qGroup() {
+    const n = ri(2, 4), cs = []; for (let i = 0; i < n; i++) cs.push(rndCard(pick([1, 10, 10, 10, 2, 3, 4, 5, 6, 7, 8, 9])));
+    const v = sumTags(cs), set = new Set([v]);
+    for (const d of [1, -1, 2, -2, 3, -3, 5]) { if (set.size >= 4) break; set.add(v + d); }
+    const o = [...set].sort((a, b) => a - b);
+    return { vis: handHTML(cs, "wide"), q: "Was ergeben diese Karten zusammen?", opts: o.map((x) => sg(x)), ok: o.indexOf(v), why: cs.map((c) => B.RANK[c.r] + " = " + sg(tag(c))).join(", ") + "." };
+  }
+  function qBet() {
+    const d = pick([1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5]), tc = pick([-1.5, 0, 0.5, 0.8, 1.3, 1.6, 2.2, 3]);
+    let rc = Math.round(d * tc); if (Math.abs(rc - d) < 0.4) rc += rc >= d ? 1 : -1;
+    const yes = rc >= d;
+    return { vis: `<div class="row" style="gap:28px;justify-content:center"><div class="col" style="align-items:center"><div class="lbl">Zählstand</div><div class="num" style="font-size:38px;font-weight:600">${sg(rc)}</div></div><div class="col" style="align-items:center"><div class="lbl">Decks übrig</div><div class="num" style="font-size:38px;font-weight:600">${nf(d, 1)}</div></div></div>`,
+      q: "Silver Jack setzen?", opts: ["Setzen", "Nicht setzen"], ok: yes ? 0 : 1, why: `${sg(rc)} bei ${nf(d, 1)} Decks: Der Zählstand ist ${yes ? "mindestens so groß wie" : "kleiner als"} die Zahl der Decks (True Count ${sg(rc / d, 1)}).` };
+  }
+  const LESSON = { id: "z1", title: "Der Ass-Zehn-Count", sub: "Die Zählwerte und die Setz-Regel", min: 5, steps: [
+    { k: "info", t: "Was du zählst",
+      b: "<p>Jede Karte, die offen auf den Tisch kommt, fehlt danach im Schlitten. Du führst <b>eine einzige Zahl</b> mit, die festhält, was schon weg ist.</p><p>Für Silver Jack zählt, ob im Rest viele <b>Asse und Zehner</b> stecken. Deshalb bekommen genau diese Karten negative Werte: Fällt eine davon, ist das schlecht für dich.</p>" },
+    { k: "info", t: "Drei Werte, mehr nicht",
+      vis: () => `<div class="row" style="justify-content:center;gap:18px"><div class="col" style="align-items:center">${handHTML([rndCard(2), rndCard(6), rndCard(9)])}<div class="tag p">2 bis 9: +1</div></div><div class="col" style="align-items:center">${handHTML([rndCard(10), rndCard(12), rndCard(13)])}<div class="tag n">10, J, Q, K: −1</div></div><div class="col" style="align-items:center">${handHTML([rndCard(1)])}<div class="tag a">Ass: −4</div></div></div>`,
+      b: "<p><b>2 bis 9 zählen +1.</b> Jede kleine Karte, die geht, macht den Rest besser.</p><p><b>10, Bube, Dame, König zählen −1.</b></p><p><b>Das Ass zählt −4.</b> Es ist die wertvollste Karte: Ohne Ass gibt es keinen Black Jack.</p>" },
+    { k: "quiz", t: "Übung: Zählwerte", need: 15, gen: qSingle },
+    { k: "info", t: "Ein volles Deck ergibt null",
+      b: "<p>Ein Deck hat 32 kleine Karten, 16 Zehner und 4 Asse:</p><p class=\"num\">32 × (+1) + 16 × (−1) + 4 × (−4) = 0</p><p>Steht dein Zählstand im <b>Plus</b>, sind mehr kleine Karten gefallen als üblich. Im Rest stecken dann überdurchschnittlich viele Asse und Zehner. Genau dann lohnt sich Silver Jack.</p>" },
+    { k: "info", t: "Karten bündeln",
+      vis: () => `<div class="row" style="justify-content:center;gap:22px"><div class="col" style="align-items:center">${handHTML([rndCard(7), rndCard(13)])}<div class="tag">= 0</div></div><div class="col" style="align-items:center">${handHTML([rndCard(1), rndCard(3), rndCard(5), rndCard(8), rndCard(2)])}<div class="tag">= 0</div></div></div>`,
+      b: "<p>Zähle nicht Karte für Karte, sondern in Bündeln, die sich aufheben:</p><ul><li><b>Kleine Karte + Zehner = 0</b></li><li><b>Ass + vier kleine Karten = 0</b></li></ul><p style=\"margin-top:10px\">Am Tisch liegen viele Karten gleichzeitig offen. Wer bündelt, ist doppelt so schnell.</p>" },
+    { k: "quiz", t: "Übung: Bündel", need: 8, gen: qGroup },
+    { k: "info", t: "Der laufende Zählstand",
+      b: "<p>Nach dem Mischen startest du bei <b>0</b>. Jede offene Karte verändert die Zahl, über alle Boxen und die Bank hinweg, Runde für Runde, bis die Schneidekarte kommt und neu gemischt wird.</p><p>Im Training wird der Zählstand <b>nicht angezeigt</b>. Du führst ihn im Kopf und wirst in unregelmäßigen Abständen danach gefragt.</p>" },
+    { k: "info", t: "Vom Zählstand zur Entscheidung",
+      b: "<p>Ein Zählstand von +6 bedeutet bei fünf verbleibenden Decks wenig, bei zwei Decks viel. Deshalb teilt man durch die verbleibenden Decks (True Count).</p><p>Die Abkürzung ohne Rechnen:</p><p><b>Setze Silver Jack, wenn dein Zählstand mindestens so groß ist wie die Zahl der verbleibenden Decks.</b></p><p>Wie viele Decks übrig sind, liest du am Ablagestapel ab. Das übst du gleich separat.</p>" },
+    { k: "quiz", t: "Übung: Setzen oder nicht", need: 6, gen: qBet },
+  ], done: "<p class=\"dim\">Jetzt kommt Tempo: erst einzelne Karten, dann der Deck-Lauf mit verdeckten Abfragen.</p>" };
+
+  // ---------- Einzelkarten (Reflex)
+  function single(root, exit) {
+    const my = B.enter(); B.active = true;
+    let c = null, t0 = 0, run = 0, locked = false;
+    const S = B.S.cnt.single;
+    function draw() {
+      c = rndCard(pick([1, 1, 10, 10, 10, 10, 2, 3, 4, 5, 6, 7, 8, 9, 9])); locked = false; t0 = performance.now();
+      const n = Math.min(S.recent.length, 50), med = B.median(S.rt.slice(-40));
+      root.innerHTML = `<div class="wrap"><div class="topbar"><button class="x" data-a="x" aria-label="Schließen">✕</button><h2>Einzelkarten</h2></div>
+        <div class="hudline"><span>Serie <b>${run}</b></span><span>Trefferquote <b>${n ? pct(B.acc(S.recent, 50)) : "–"}</b></span><span>⌀ <b>${S.rt.length ? nf(med / 1000, 2) : "–"} s</b></span><span class="mute">Ziel: 95 % bei unter 1 s</span></div>
+        <div class="stage big"><div class="flash">${cardHTML(c)}</div></div>
+        <div class="opts c3"><button class="btn big" data-o="1">+1</button><button class="btn big" data-o="-1">−1</button><button class="btn big" data-o="-4">−4</button></div></div>`;
+    }
+    function ans(v) {
+      if (locked) return; locked = true;
+      const ok = v === tag(c);
+      B.push(S.recent, ok ? 1 : 0, 300);
+      if (ok) { B.push(S.rt, Math.round(performance.now() - t0), 100); run++; if (run % 10 === 0) { B.xp(3); B.save(); } draw(); }
+      else { run = 0; B.save(); const b = $(`[data-o="${v}"]`, root); b.classList.add("wrong"); $(`[data-o="${tag(c)}"]`, root).classList.add("right"); setTimeout(() => B.alive(my) && draw(), 800); }
+    }
+    root.onclick = (e) => { const o = e.target.closest("[data-o]"); if (o) return ans(+o.dataset.o); if (e.target.closest('[data-a="x"]')) { B.save(); B.stopAll(); exit(); } };
+    B.viewKey = (e) => { const m = { "1": 1, "2": -1, "3": -4, ArrowLeft: 1, ArrowDown: -1, ArrowRight: -4 }[e.key]; if (m) ans(m); else if (e.key === "Escape") { B.save(); B.stopAll(); exit(); } };
+    draw();
+  }
+
+  // ---------- Gruppen
+  function group(root, exit) {
+    const my = B.enter(); B.active = true;
+    let q = null, run = 0, locked = false; const S = B.S.cnt.group;
+    function draw() {
+      const n = ri(2, 5), cs = []; for (let i = 0; i < n; i++) cs.push(rndCard(pick([1, 10, 10, 10, 10, 2, 3, 4, 5, 6, 7, 8, 9])));
+      const v = sumTags(cs), set = new Set([v]); for (const d of B.shuffle([1, -1, 2, -2, 3, -3, 4])) { if (set.size >= 4) break; set.add(v + d); }
+      q = { cs, v, o: [...set].sort((a, b) => a - b) }; locked = false;
+      root.innerHTML = `<div class="wrap"><div class="topbar"><button class="x" data-a="x" aria-label="Schließen">✕</button><h2>Kartengruppen</h2></div>
+        <div class="hudline"><span>Serie <b>${run}</b></span><span>Trefferquote <b>${S.recent.length ? pct(B.acc(S.recent, 50)) : "–"}</b></span><span class="mute">Bündle: klein + Zehner = 0</span></div>
+        <div class="stage"><div class="flash">${handHTML(cs, "wide")}</div></div>
+        <div class="opts c4">${q.o.map((x) => `<button class="btn big" data-o="${x}">${sg(x)}</button>`).join("")}</div><div id="fb"></div></div>`;
+    }
+    function ans(v) {
+      if (locked) return; locked = true; const ok = v === q.v;
+      B.push(S.recent, ok ? 1 : 0, 300); B.save();
+      $(`[data-o="${q.v}"]`, root).classList.add("right");
+      if (ok) { run++; B.xp(1); setTimeout(() => B.alive(my) && draw(), 380); }
+      else { run = 0; $(`[data-o="${v}"]`, root).classList.add("wrong"); $("#fb", root).innerHTML = `<div class="fb bad pop">${withTags(q.cs)}</div><button class="btn pri wide" data-a="c" style="margin-top:10px">Weiter</button>`; }
+    }
+    root.onclick = (e) => { const o = e.target.closest("[data-o]"), a = e.target.closest("[data-a]"); if (o) return ans(+o.dataset.o); if (!a) return; if (a.dataset.a === "x") { B.stopAll(); exit(); } else draw(); };
+    B.viewKey = (e) => { const i = parseInt(e.key, 10) - 1; if (i >= 0 && i < 4 && !locked) ans(q.o[i]); else if ((e.key === "Enter" || e.key === " ") && locked) { const b = $('[data-a="c"]', root); if (b) { e.preventDefault(); b.click(); } } else if (e.key === "Escape") { B.stopAll(); exit(); } };
+    draw();
+  }
+
+  // ---------- Deck-Lauf: Karten laufen durch, der Zaehlstand bleibt verborgen und wird abgefragt
+  const RUNDEF = { per: 1, speed: 0, len: 1, freq: 1 };
+  const PER = ["1 Karte", "2 Karten", "3 Karten", "Gemischt"], SPEED = ["Automatisch", "Langsam · 1,6 s", "Mittel · 1,0 s", "Schnell · 0,6 s"], LEN = ["1 Deck", "3 Decks", "Ganzer Schlitten", "Endlos"], FREQ = ["Häufig", "Normal", "Selten", "Nur am Ende"];
+  function runSetup(root, exit) {
+    B.stopAll();
+    const cfg = Object.assign({}, RUNDEF, B.S.set.run || {});
+    const seg = (key, arr) => `<div class="setrow"><b>${{ per: "Karten pro Bild", speed: "Tempo", len: "Länge", freq: "Abfragen" }[key]}</b><div class="seg2">${arr.map((l, i) => `<button class="chip ${cfg[key] === i ? "on" : ""}" data-k="${key}" data-v="${i}">${l}</button>`).join("")}</div></div>`;
+    const R = B.S.cnt.run;
+    function draw() {
+      root.innerHTML = `<div class="wrap"><div class="topbar"><button class="x" data-a="x" aria-label="Zurück">✕</button><h2>Deck-Lauf</h2></div>
+        <p class="dim prose">Die Karten laufen durch, du zählst im Kopf mit. Der Zählstand wird nie angezeigt. In unregelmäßigen Abständen hält der Lauf an und fragt dich danach.</p>
+        <div class="pn">${seg("per", PER)}${seg("speed", SPEED)}${seg("len", LEN)}${seg("freq", FREQ)}</div>
+        <div class="grid"><div class="tile"><div class="l">Gezählte Karten</div><div class="v">${nf(R.cards)}</div></div><div class="tile"><div class="l">Abfragen richtig</div><div class="v">${R.recent.length ? pct(B.acc(R.recent, 50)) : "–"}</div><div class="s">letzte ${Math.min(50, R.recent.length)}</div></div><div class="tile"><div class="l">Bestes Tempo</div><div class="v">${R.best ? nf(R.best / 1000, 2) + " s" : "–"}</div><div class="s">pro Karte, fehlerfrei</div></div></div>
+        <button class="btn pri big wide" data-a="go">Lauf starten</button></div>`;
+    }
+    root.onclick = (e) => {
+      const k = e.target.closest("[data-k]"), a = e.target.closest("[data-a]");
+      if (k) { cfg[k.dataset.k] = +k.dataset.v; B.S.set.run = cfg; B.save(); return draw(); }
+      if (!a) return; if (a.dataset.a === "x") exit(); else runGo(root, cfg, () => runSetup(root, exit));
+    };
+    B.viewKey = (e) => { if (e.key === "Enter") runGo(root, cfg, () => runSetup(root, exit)); else if (e.key === "Escape") exit(); };
+    draw();
+  }
+  async function runGo(root, cfg, exit) {
+    const my = B.enter(); B.active = true;
+    const R = B.S.cnt.run;
+    const decks = cfg.len === 0 ? 1 : cfg.len === 1 ? 3 : 6;
+    const shoe = new B.Shoe(decks, cfg.len === 2 ? B.S.set.pen / 100 : 1);
+    let ms = [1100, 1600, 1000, 600][cfg.speed], paused = false, shown = 0, rc = 0, okN = 0, chkN = 0, streak = 0, since = [], t0 = performance.now(), pausedMs = 0, quit = false;
+    const gap = () => (cfg.freq === 0 ? ri(5, 10) : cfg.freq === 1 ? ri(8, 20) : cfg.freq === 2 ? ri(20, 40) : 1e9);
+    let nextChk = gap();
+    root.innerHTML = `<div class="wrap"><div class="topbar"><button class="x" data-a="x" aria-label="Beenden">✕</button><h2 class="sp">Deck-Lauf</h2><span class="chip num" id="rt">0:00</span></div>
+      <div class="hudline"><span>Karten <b id="rn">0</b></span><span>Tempo <b id="rs"></b></span><span>Abfragen <b id="rc">0/0</b></span><span>Serie <b id="rk">0</b></span></div>
+      <div class="stage big" id="st"><div class="lbl">Zählstand startet bei 0</div></div>
+      <div class="opts c3"><button class="btn" data-a="slow">Langsamer</button><button class="btn out" data-a="pause">Pause</button><button class="btn" data-a="fast">Schneller</button></div>
+      <p class="mute" style="font-size:13px;text-align:center">Leertaste = Pause · Pfeil hoch/runter = Tempo</p></div>`;
+    const st = $("#st", root);
+    const hud = () => { $("#rn", root).textContent = nf(shown); $("#rs", root).textContent = nf(ms / 1000, 2) + " s"; $("#rc", root).textContent = okN + "/" + chkN; $("#rk", root).textContent = streak; $("#rt", root).textContent = B.mmss((performance.now() - t0 - pausedMs) / 1000); };
+    const setPause = (p) => { paused = p; const b = $('[data-a="pause"]', root); if (b) b.textContent = p ? "Weiter" : "Pause"; if (p) st.innerHTML = `<div class="lbl">Pause · Karten verdeckt</div>`; };
+    root.onclick = (e) => {
+      const a = e.target.closest("[data-a]"); if (!a) return;
+      if (a.dataset.a === "x") quit = true; else if (a.dataset.a === "pause") setPause(!paused);
+      else if (a.dataset.a === "slow") ms = Math.min(2500, ms * 1.15); else if (a.dataset.a === "fast") ms = Math.max(280, ms * 0.87);
+      hud();
+    };
+    B.viewKey = (e) => {
+      if (e.key === " ") { e.preventDefault(); setPause(!paused); } else if (e.key === "ArrowUp") ms = Math.max(280, ms * 0.87); else if (e.key === "ArrowDown") ms = Math.min(2500, ms * 1.15); else if (e.key === "Escape") quit = true;
+      hud();
+    };
+    const vis = () => { if (document.hidden && !paused) setPause(true); };
+    document.addEventListener("visibilitychange", vis);
+    async function check(final) {
+      const p0 = performance.now();
+      const ans = await B.askNumber({ eyebrow: final ? "Letzte Abfrage" : "Abfrage", title: "Laufender Zählstand?", sub: `Nach ${nf(shown)} Karten` });
+      if (!B.alive(my)) return;
+      chkN++; const ok = ans === rc;
+      B.push(R.recent, ok ? 1 : 0, 300);
+      if (ok) { okN++; streak++; B.xp(4); B.toast("Richtig: " + sg(rc), "ok", 900); if (cfg.speed === 0 && streak >= 2) ms = Math.max(320, ms * 0.9); if (streak >= 2 && (!R.best || ms < R.best)) R.best = Math.round(ms); }
+      else {
+        streak = 0; if (cfg.speed === 0) ms = Math.min(2200, ms * 1.2);
+        const rev = since.slice(-18);
+        await B.ask(`<div class="eyebrow red">Daneben</div><h2>Richtig wäre ${sg(rc)}</h2><p class="dim">Deine Antwort: ${sg(ans)} · Abweichung ${sg(ans - rc)}</p><div class="eyebrow" style="margin-top:6px">Die letzten ${rev.length} Karten</div><div style="--cw:34px;display:flex;flex-wrap:wrap;gap:6px">${rev.map((c) => `<div>${cardHTML(c)}${B.tagHTML(c)}</div>`).join("")}</div><p class="dim">Der Lauf geht mit ${sg(rc)} weiter.</p>`, [{ label: "Weiter", v: 1, cls: "pri" }], "widem");
+      }
+      since = []; pausedMs += performance.now() - p0; nextChk = shown + gap(); B.save(); hud();
+    }
+    hud(); await sleep(900);
+    while (B.alive(my) && !quit) {
+      if (paused) { const p0 = performance.now(); while (paused && B.alive(my) && !quit) await sleep(120); pausedMs += performance.now() - p0; continue; }
+      if (shoe.pos >= shoe.cut || shoe.left === 0) {
+        if (cfg.len === 3) { await check(false); if (!B.alive(my) || quit) break; shoe.shuffle(); rc = 0; st.innerHTML = `<div class="lbl amber">Neuer Schlitten · Zählstand zurück auf 0</div>`; await sleep(1600); continue; }
+        break;
+      }
+      const k = Math.min(cfg.per === 3 ? ri(1, 3) : cfg.per + 1, shoe.cut - shoe.pos), cs = [];
+      for (let i = 0; i < k; i++) { const c = shoe.draw(); cs.push(c); since.push(c); rc += tag(c); }
+      shown += k; R.cards += k;
+      st.innerHTML = `<div class="flash">${handHTML(cs, "wide")}</div>`;
+      hud();
+      await sleep(ms * (1 + 0.5 * (k - 1)));
+      if (B.alive(my) && !quit && shown >= nextChk && shoe.pos < shoe.cut) { st.innerHTML = `<div class="lbl">Abfrage</div>`; await check(false); }
+    }
+    document.removeEventListener("visibilitychange", vis);
+    if (!B.alive(my)) return;
+    if (!quit && cfg.len !== 3) { st.innerHTML = `<div class="lbl">Ende</div>`; await check(true); if (!B.alive(my)) return; }
+    B.save(); B.checkAch(); B.active = false;
+    const sec = (performance.now() - t0 - pausedMs) / 1000;
+    root.innerHTML = `<div class="wrap"><div class="pn hud col"><div class="eyebrow">Lauf beendet</div><h1>${okN} von ${chkN} Abfragen richtig</h1>
+      <div class="grid"><div class="tile"><div class="l">Karten</div><div class="v">${nf(shown)}</div></div><div class="tile"><div class="l">Zeit</div><div class="v">${B.mmss(sec)}</div></div><div class="tile"><div class="l">Karten pro Minute</div><div class="v">${sec > 5 ? nf(shown / sec * 60) : "–"}</div></div><div class="tile"><div class="l">Tempo am Ende</div><div class="v">${nf(ms / 1000, 2)} s</div></div></div>
+      ${cfg.len < 2 && !quit ? `<p class="dim">Volle Decks ergeben am Ende immer 0. Der richtige Endstand war ${sg(rc)}.</p>` : ""}</div>
+      <div class="opts c2"><button class="btn" data-a="x">Zurück</button><button class="btn pri" data-a="again">Nochmal</button></div></div>`;
+    root.onclick = (e) => { const a = e.target.closest("[data-a]"); if (!a) return; if (a.dataset.a === "again") runGo(root, cfg, exit); else exit(); };
+    B.viewKey = (e) => { if (e.key === "Enter") runGo(root, cfg, exit); else if (e.key === "Escape") exit(); };
+  }
+
+  // ---------- Tempo-Test: ein Deck, eine Karte fehlt
+  function tempo(root, exit) {
+    const my = B.enter(); B.active = true;
+    const shoe = new B.Shoe(1, 1), missing = shoe.cards.pop(), cards = shoe.cards; let i = -1, t0 = 0, rc = 0;
+    const T = B.S.cnt.deck;
+    root.innerHTML = `<div class="wrap"><div class="topbar"><button class="x" data-a="x" aria-label="Schließen">✕</button><h2 class="sp">Tempo-Test</h2><span class="chip num" id="tt">0,0 s</span></div>
+      <p class="dim prose">Ein Deck, <b>eine Karte fehlt</b>. Blättere so schnell du kannst durch und zähle mit. Am Ende sagst du den Zählstand und welche Art Karte fehlt.</p>
+      <div class="stage big" id="st" data-a="n" style="cursor:pointer"><div class="lbl">Antippen oder Leertaste: erste Karte</div></div>
+      <div class="hudline"><span>Karte <b id="ti">0</b> / 51</span><span>Bestzeit <b>${T.best ? nf(T.best, 1) + " s" : "–"}</b></span><span class="mute">Ziel: unter 45 s, später unter 30 s</span></div>
+      <button class="btn pri big wide" data-a="n">Nächste Karte</button></div>`;
+    const tick = setInterval(() => { if (!B.alive(my)) return clearInterval(tick); if (t0 && i < 51) $("#tt", root).textContent = nf((performance.now() - t0) / 1000, 1) + " s"; }, 100);
+    async function next() {
+      if (i >= 51) return;
+      i++; if (i === 0) t0 = performance.now();
+      if (i < 51) { rc += tag(cards[i]); $("#st", root).innerHTML = `<div class="flash">${cardHTML(cards[i])}</div>`; $("#ti", root).textContent = i + 1; return; }
+      const sec = (performance.now() - t0) / 1000; clearInterval(tick);
+      $("#st", root).innerHTML = `<div class="lbl">Fertig</div>`;
+      const a1 = await B.askNumber({ eyebrow: "Tempo-Test", title: "Laufender Zählstand?", sub: "Nach 51 Karten" }); if (!B.alive(my)) return;
+      const a2 = await B.askChoice({ eyebrow: "Tempo-Test", title: "Welche Karte fehlt?", sub: "Ein volles Deck ergibt 0.", cols: "c3", options: [{ label: "Kleine (2–9)", v: 1 }, { label: "Zehner / Bild", v: -1 }, { label: "Ass", v: -4 }] }); if (!B.alive(my)) return;
+      const ok = a1 === rc && a2 === tag(missing);
+      T.n++; if (ok && (!T.best || sec < T.best)) T.best = Math.round(sec * 10) / 10;
+      if (ok) B.xp(15); B.save(); B.checkAch(); B.active = false;
+      root.innerHTML = `<div class="wrap"><div class="pn hud col" style="align-items:center;text-align:center"><div class="eyebrow">${ok ? "Bestanden" : "Nicht bestanden"}</div><h1 class="${ok ? "neon" : "red"}">${nf(sec, 1)} Sekunden</h1>
+        <p class="dim">Zählstand ${sg(rc)} (du: ${sg(a1)}) · fehlende Karte:</p><div style="--cw:64px">${cardHTML(missing)}${B.tagHTML(missing)}</div>
+        <p class="dim">${ok ? (T.best === Math.round(sec * 10) / 10 ? "Neue Bestzeit." : "Bestzeit: " + nf(T.best, 1) + " s.") : "Die Zeit zählt nur bei richtigem Zählstand und richtiger Karte."}</p></div>
+        <div class="opts c2"><button class="btn" data-a="x">Zurück</button><button class="btn pri" data-a="again">Nochmal</button></div></div>`;
+    }
+    root.onclick = (e) => { const a = e.target.closest("[data-a]"); if (!a) return; if (a.dataset.a === "n") next(); else if (a.dataset.a === "again") tempo(root, exit); else { clearInterval(tick); B.stopAll(); exit(); } };
+    B.viewKey = (e) => { if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight") { e.preventDefault(); if (i < 51) next(); else { const b = $('[data-a="again"]', root); if (b) b.click(); } } else if (e.key === "Escape") { clearInterval(tick); B.stopAll(); exit(); } };
+  }
+
+  // ---------- Decks schaetzen und Setz-Entscheidung
+  function decks(root, exit, withBet) {
+    const my = B.enter(); B.active = true;
+    const S = withBet ? B.S.cnt.tc : B.S.cnt.decks; let q = null, locked = false, run = 0;
+    function draw() {
+      const played = ri(20, 210), left = (312 - played) / 52; locked = false;
+      if (withBet) {
+        const tc = pick([-2, -0.5, 0.3, 0.7, 0.9, 1.15, 1.4, 1.8, 2.5, 3.5]); let rc = Math.round(left * tc);
+        if (Math.abs(rc / left - 1) < 0.14) rc += rc >= left ? 1 : -1;
+        q = { played, left, rc, yes: rc >= left };
+      } else q = { played, left, best: Math.round(left * 2) / 2 };
+      const head = withBet ? "Setzen oder nicht" : "Decks schätzen";
+      root.innerHTML = `<div class="wrap"><div class="topbar"><button class="x" data-a="x" aria-label="Schließen">✕</button><h2>${head}</h2></div>
+        <div class="hudline"><span>Serie <b>${run}</b></span><span>Trefferquote <b>${S.recent.length ? pct(B.acc(S.recent, 30)) : "–"}</b> (letzte ${Math.min(30, S.recent.length)})</span></div>
+        <div class="stage" style="padding-top:34px"><div class="row" style="gap:36px;justify-content:center;align-items:flex-end"><div id="tr">${B.trayHTML(played, 312, { lg: true })}</div>
+          ${withBet ? `<div class="col" style="align-items:center"><div class="lbl">Dein Zählstand</div><div class="num" style="font-size:46px;font-weight:600">${sg(q.rc)}</div></div>` : ""}</div>
+          <div class="lbl">Ablagestapel · voller Kasten = 6 Decks</div></div>
+        <h3>${withBet ? "Silver Jack in der nächsten Runde setzen?" : "Wie viele Decks sind noch im Schlitten?"}</h3>
+        ${withBet ? `<div class="opts c2"><button class="btn big" data-o="1">Setzen</button><button class="btn big" data-o="0">Nicht setzen</button></div>`
+          : `<div class="opts c3">${[5.5, 5, 4.5, 4, 3.5, 3, 2.5, 2, 1.5].map((d) => `<button class="btn" data-o="${d}">${nf(d, 1)}</button>`).join("")}</div>`}
+        <div id="fb"></div></div>`;
+    }
+    function ans(v) {
+      if (locked) return; locked = true;
+      const ok = withBet ? !!v === q.yes : Math.abs(v - q.left) <= 0.3;
+      B.push(S.recent, ok ? 1 : 0, 200); if (ok) { run++; B.xp(2); } else run = 0; B.save(); B.checkAch();
+      $("#tr", root).innerHTML = B.trayHTML(q.played, 312, { lg: true, ticks: true });
+      const txt = withBet ? `${sg(q.rc)} bei ${nf(q.left, 1)} Decks ergibt True Count ${sg(q.rc / q.left, 1)}: <b>${q.yes ? "setzen" : "nicht setzen"}</b>.`
+        : `Gespielt sind ${nf(q.played / 52, 1)} Decks, übrig <b>${nf(q.left, 1)}</b>. Die Striche zeigen ganze Decks.`;
+      $("#fb", root).innerHTML = `<div class="fb ${ok ? "ok" : "bad"} pop"><b>${ok ? "Richtig" : "Daneben"}</b><br>${txt}</div><button class="btn pri wide" data-a="c" style="margin-top:10px">Weiter</button>`;
+      const b = $(`[data-o="${v}"]`, root); if (b) b.classList.add(ok ? "right" : "wrong");
+    }
+    root.onclick = (e) => { const o = e.target.closest("[data-o]"), a = e.target.closest("[data-a]"); if (o) return ans(+o.dataset.o); if (!a) return; if (a.dataset.a === "x") { B.stopAll(); exit(); } else draw(); };
+    B.viewKey = (e) => {
+      if (locked && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); draw(); }
+      else if (withBet && !locked && (e.key === "1" || e.key.toLowerCase() === "j")) ans(1); else if (withBet && !locked && (e.key === "2" || e.key.toLowerCase() === "n")) ans(0);
+      else if (e.key === "Escape") { B.stopAll(); exit(); }
+    };
+    draw();
+  }
+
+  // ---------- Uebersicht
+  function hub(root) {
+    B.stopAll();
+    const C = B.S.cnt, S = B.S, back = () => hub(root);
+    const st = (arr, n) => (arr.length ? pct(B.acc(arr, n)) : "neu");
+    const items = [
+      ["l", "1", "Lektion: Der Ass-Zehn-Count", "Die drei Zählwerte, Bündeln, die Setz-Regel", S.lessons.z1 ? "✓" : "ca. 5 min", !!S.lessons.z1],
+      ["s", "2", "Einzelkarten", "Reflex: Karte sehen, Wert wissen", C.single.recent.length ? st(C.single.recent, 50) + "<br>" + nf(B.median(C.single.rt.slice(-40)) / 1000, 2) + " s" : "neu", C.single.recent.length >= 40 && B.acc(C.single.recent, 40) >= 0.95 && B.median(C.single.rt.slice(-40)) <= 1200],
+      ["g", "3", "Kartengruppen", "Mehrere Karten auf einen Blick verrechnen", st(C.group.recent, 50), C.group.recent.length >= 30 && B.acc(C.group.recent, 30) >= 0.9],
+      ["r", "4", "Deck-Lauf", "Stundenlang mitzählen, verdeckte Abfragen in wechselnden Abständen", C.run.recent.length ? st(C.run.recent, 50) + "<br>" + nf(C.run.cards) + " Karten" : "neu", C.run.cards >= 500 && C.run.recent.length >= 15 && B.acc(C.run.recent, 15) >= 0.9],
+      ["t", "5", "Tempo-Test", "Ein Deck gegen die Uhr, eine Karte fehlt", C.deck.best ? nf(C.deck.best, 1) + " s" : "neu", C.deck.best > 0 && C.deck.best <= 45],
+      ["d", "6", "Decks schätzen", "Am Ablagestapel ablesen, was noch im Schlitten ist", st(C.decks.recent, 30), C.decks.recent.length >= 20 && B.acc(C.decks.recent, 20) >= 0.85],
+      ["b", "7", "Setzen oder nicht", "Zählstand und Ablagestapel: Silver Jack ja oder nein", st(C.tc.recent, 30), C.tc.recent.length >= 30 && B.acc(C.tc.recent, 30) >= 0.9],
+      ["z", "8", "Tisch-Zählen", "Zuschauen am vollen Tisch: zählen im echten Kartenfluss", st(C.table.recent, 20), C.table.recent.length >= 12 && B.acc(C.table.recent, 12) >= 0.9],
+    ];
+    root.innerHTML = `<div class="wrap"><div><div class="eyebrow">Zählen</div><h1>Der Zählstand im Kopf</h1><p class="dim">Von den drei Zählwerten bis zum vollen Tisch. Der Zählstand wird nie angezeigt, sondern abgefragt.</p></div>
+      <div class="pn row" style="gap:18px"><div class="tag p">2 bis 9 = +1</div><div class="tag n">10 · J · Q · K = −1</div><div class="tag a">Ass = −4</div><div class="sp"></div><span class="dim" style="font-size:13px">Setzen, wenn Zählstand ≥ verbleibende Decks</span></div>
+      <div class="list">${items.map((x) => `<button class="item ${x[5] ? "done" : ""}" data-a="${x[0]}"><div class="ic">${x[5] ? "✓" : x[1]}</div><div class="tx"><b>${x[2]}</b><span>${x[3]}</span></div><div class="st">${x[4]}</div></button>`).join("")}</div></div>`;
+    root.onclick = (e) => {
+      const a = e.target.closest("[data-a]"); if (!a) return;
+      ({ l: () => B.runLesson(root, LESSON, back), s: () => single(root, back), g: () => group(root, back), r: () => runSetup(root, back), t: () => tempo(root, back), d: () => decks(root, back, false), b: () => decks(root, back, true), z: () => B.go("casino", "spectator") })[a.dataset.a]();
+    };
+  }
+  B.COUNT_LESSON = LESSON;
+  B.views.zaehlen = { render(root, sub) { const back = () => hub(root); ({ z1: () => B.runLesson(root, LESSON, back), single: () => single(root, back), group: () => group(root, back), run: () => runSetup(root, back), tempo: () => tempo(root, back), decks: () => decks(root, back, false), bet: () => decks(root, back, true) }[sub] || (() => hub(root)))(); } };
+})();
+
+/* Casino: voller Tisch mit Schlitten, Schneidekarte, Mitspielern, Silver Jack, verdeckten Zaehl-Abfragen und Abrechnung je Schlitten. */
+(function () {
+  "use strict";
+  const B = window.BJ, D = B.DATA;
+  const { $, $$, sleep, ri, cardHTML, total, val, sg, nf, eur, pct } = B;
+  const STOP = { stop: true };
+
+  const MODES = {
+    guided: { n: "Geführt", ic: "1", d: "Alle Hilfen an: Zählstand sichtbar, Hinweis zu jeder Entscheidung, kein Zeitdruck. Falsche Züge werden erklärt statt gespielt.", show: true, players: 1 },
+    train: { n: "Training", ic: "2", d: "Zählstand verborgen, Abfragen alle paar Runden, Fehler werden sofort gemeldet.", live: true, checks: [2, 5] },
+    strict: { n: "Einsatz", ic: "3", d: "Wie am Tisch: Zeitlimit beim Setzen, keine Rückmeldung zu Spielfehlern, Abrechnung am Ende des Schlittens. Zählt für den Rang.", timer: 8000, checks: [3, 8] },
+    spectator: { n: "Tisch-Zählen", ic: "Z", d: "Du schaust nur zu und zählst im echten Kartenfluss. Abfragen alle ein bis drei Runden.", spectator: true, checks: [1, 3], minPlayers: 3 },
+  };
+  const SPEEDS = [[1.5, "Langsam"], [1, "Casino"], [0.62, "Schnell"]];
+
+  function setup(root, pre) {
+    B.stopAll();
+    let mode = pre || B.S.set.lastMode || "train";
+    const set = B.S.set;
+    function draw() {
+      const r = B.rankInfo();
+      root.innerHTML = `<div class="wrap"><div><div class="eyebrow">Casino</div><h1>Am Tisch</h1><p class="dim">6 Decks, Bank steht ab 17, Verdoppeln nur bei 9, 10, 11. Der Schlitten wird bis zur Schneidekarte gespielt.</p></div>
+        ${B.warnStrip()}
+        <div class="list">${Object.keys(MODES).map((k) => `<button class="item ${mode === k ? "next" : ""}" data-m="${k}"><div class="ic">${MODES[k].ic}</div><div class="tx"><b>${MODES[k].n}</b><span>${MODES[k].d}</span></div></button>`).join("")}</div>
+        <div class="pn">
+          <div class="setrow"><b>Mitspieler am Tisch</b><div class="seg2">${[0, 1, 2, 3, 4].map((n) => `<button class="chip ${set.players === n ? "on" : ""}" data-s="players" data-v="${n}">${n}</button>`).join("")}</div></div>
+          <div class="setrow"><b>Tempo</b><div class="seg2">${SPEEDS.map((s) => `<button class="chip ${set.speed === s[0] ? "on" : ""}" data-s="speed" data-v="${s[0]}">${s[1]}</button>`).join("")}</div></div>
+          <div class="setrow"><b>Schneidekarte bei</b><div class="seg2">${[50, 67, 75].map((n) => `<button class="chip ${set.pen === n ? "on" : ""}" data-s="pen" data-v="${n}">${n} %</button>`).join("")}</div></div>
+          <div class="setrow"><b>Tischminimum</b><div class="seg2">${[5, 10, 25].map((n) => `<button class="chip ${set.minBet === n ? "on" : ""}" data-s="minBet" data-v="${n}">${n} €</button>`).join("")}</div></div>
+        </div>
+        ${set.players < 2 && mode !== "guided" && mode !== "spectator" ? `<div class="note">Mit weniger als zwei Mitspielern hängt der Ertrag am echten Tisch davon ab, ob die Bank ihre zweite Karte auch dann zieht, wenn alle überkauft sind. Das ist ungeklärt. Der Trainer nimmt an, dass sie immer zieht.</div>` : ""}
+        <div class="hudline"><span>Kapital <b>${eur(B.S.casino.bank)}</b></span><span>Rang <b>${r.rank.n}</b></span><span>Runden unter Einsatzbedingungen <b>${nf(r.rounds)}</b></span></div>
+        <button class="btn pri big wide" data-a="go">An den Tisch</button></div>`;
+    }
+    root.onclick = (e) => {
+      const m = e.target.closest("[data-m]"), s = e.target.closest("[data-s]");
+      if (m) { mode = m.dataset.m; return draw(); }
+      if (s) { set[s.dataset.s] = +s.dataset.v; B.save(); return draw(); }
+      if (e.target.closest('[data-a="go"]')) { set.lastMode = mode; B.save(); play(root, mode, () => setup(root)); }
+    };
+    B.viewKey = (e) => { if (e.key === "Enter") { set.lastMode = mode; play(root, mode, () => setup(root)); } };
+    draw();
+  }
+
+  async function play(root, modeKey, exit) {
+    const my = B.enter(); B.active = true;
+    const M = MODES[modeKey], set = B.S.set, min = set.minBet, spd = set.speed || 1;
+    const nAI = M.players != null ? M.players : Math.max(M.minPlayers || 0, set.players);
+    const shoe = new B.Shoe(6, set.pen / 100);
+    let bank = B.S.casino.bank, round = 0, quit = false, hold = false, pend = null, keymap = {}, timer = 0, sj = false, untilCheck = 0, chkCount = 0, cutSaid = false;
+    let L = null, t0 = 0;
+    const newLog = () => ({ r: 0, ev: 0, opt: 0, sN: 0, sOk: 0, miss: 0, wrong: 0, cn: 0, co: 0, errs: [], ec: 0, res: 0, sideWon: 0 });
+    const live = (x) => { if (!B.alive(my) || quit) throw STOP; return x; };
+    const T = async (ms) => { await sleep(ms * spd); while (hold && B.alive(my)) await sleep(120); live(); };
+
+    $("#nav").classList.add("hide"); root.classList.add("fit");
+    root.innerHTML = `<div class="cz"><div class="cz-hud"><button class="x" data-a="x" aria-label="Tisch verlassen">✕</button>
+        <div class="kv"><span>Modus</span><b>${M.n}</b></div><div class="kv"><span>Runde</span><b id="hr">0</b></div>
+        ${M.spectator ? "" : `<div class="kv"><span>Kapital</span><b id="hb">${eur(bank)}</b></div>`}<div class="sp"></div>
+        <div class="kv" style="text-align:right"><span>Zählstand</span><b id="hc">${M.show ? "0" : "verborgen"}</b></div></div>
+      <div class="cz-felt"><div class="cz-top">${B.trayHTML(0, shoe.n, { id: "tray", ticks: !!M.show })}
+        <div class="cz-dealer"><div class="box"><div class="nm">Bank</div><div class="hand" id="dh"></div><div class="tot" id="dt"></div></div></div>${B.shoeHTML("shoe")}</div>
+        <div class="cz-msg" id="msg"></div><div class="cz-ai" id="ai"></div>
+        ${M.spectator ? "" : `<div class="cz-me"><div class="bets" id="bets"></div><div class="hands" id="mh"></div></div>`}</div>
+      <div class="assist" id="as"></div><div class="count" id="cd" hidden><i></i></div><div class="cz-act" id="act"></div></div>`;
+    const E = { shoe: $("#shoe", root), tray: $("#tray", root), dh: $("#dh", root), dt: $("#dt", root), msg: $("#msg", root), ai: $("#ai", root), mh: $("#mh", root), bets: $("#bets", root), act: $("#act", root), as: $("#as", root), cd: $("#cd", root), hc: $("#hc", root), hb: $("#hb", root), hr: $("#hr", root) };
+    const msg = (t, cls) => { E.msg.textContent = t; E.msg.className = "cz-msg " + (cls || ""); };
+    const hud = () => {
+      E.hr.textContent = round; if (E.hb) E.hb.textContent = eur(bank);
+      if (M.show) E.hc.textContent = `${sg(shoe.rc)} · TC ${sg(shoe.tc, 1)}`;
+    };
+    const trayUpd = () => { $(".stk", E.tray).style.height = (shoe.pos / shoe.n) * 92 + "%"; };
+
+    // ----- Eingaben
+    function stopTimer() { clearInterval(timer); timer = 0; E.cd.hidden = true; }
+    function choose(html, cls, km, ms, dflt) {
+      E.act.className = "cz-act " + (cls || ""); E.act.innerHTML = html; keymap = km || {};
+      return new Promise((res) => {
+        pend = res;
+        if (ms) {
+          E.cd.hidden = false; const bar = E.cd.firstElementChild, s0 = performance.now();
+          timer = setInterval(() => {
+            if (hold) return; const f = 1 - (performance.now() - s0) / ms; bar.style.width = Math.max(0, f * 100) + "%";
+            if (f <= 0) { stopTimer(); if (pend) { const r = pend; pend = null; r(dflt); } }
+          }, 80);
+        }
+      });
+    }
+    const idle = (t) => { E.act.className = "cz-act one"; E.act.innerHTML = `<button class="btn ghost" disabled>${t || "…"}</button>`; keymap = {}; };
+    function fire(o) {
+      if (!pend) return;
+      if (o === "sj") { sj = !sj; const b = $('[data-o="sj"]', E.act); if (b) { b.classList.toggle("on", sj); b.querySelector("small").textContent = sj ? `gesetzt · ${eur(min)}` : "nicht gesetzt"; } return; }
+      const b = $(`[data-o="${o}"]`, E.act); if (!b || b.disabled) return;
+      const r = pend; pend = null; stopTimer(); r(o);
+    }
+    root.onclick = (e) => { const o = e.target.closest("[data-o]"); if (o) return fire(o.dataset.o); if (e.target.closest('[data-a="x"]')) leave(); };
+    B.viewKey = (e) => { const k = e.key === " " ? "space" : e.key.toLowerCase(); if (keymap[k]) { e.preventDefault(); fire(keymap[k]); } else if (k === "escape") leave(); };
+    async function leave() {
+      if (hold) return; hold = true;
+      const go = await B.ask(`<h2>Tisch verlassen?</h2><p class="dim">${L && L.r >= 10 ? "Der angefangene Schlitten wird abgerechnet." : "Der angefangene Schlitten wird nicht gewertet."}</p>`, [{ label: "Bleiben", v: 0, cls: "ghost" }, { label: "Verlassen", v: 1, cls: "pri" }]);
+      hold = false; if (!go || !B.alive(my)) return;
+      quit = true; stopTimer();
+      if (L && L.r >= 10) await report(true);
+      done();
+    }
+    function done() { B.stopAll(); $("#nav").classList.remove("hide"); root.classList.remove("fit"); exit(); }
+
+    // ----- Karten
+    async function dealTo(el, cards, fast) {
+      const c = shoe.draw(); cards.push(c); B.shoeUpdate(E.shoe, shoe);
+      const tmp = document.createElement("div"); tmp.innerHTML = cardHTML(c, "in"); const n = tmp.firstElementChild; el.appendChild(n);
+      const a = E.shoe.getBoundingClientRect(), b = n.getBoundingClientRect();
+      n.style.setProperty("--dx", a.left - b.left + "px"); n.style.setProperty("--dy", a.top + a.height / 2 - b.top + "px");
+      hud();
+      if (!cutSaid && shoe.pos >= shoe.cut) { cutSaid = true; msg("Schneidekarte · letzte Runde", "amber"); }
+      await T(fast ? 260 : 420);
+      return c;
+    }
+
+    // ----- Abfragen
+    async function check() {
+      chkCount++; hold = true;
+      const rc = shoe.rc, dl = shoe.decksLeft;
+      const ans = await B.askNumber({ eyebrow: "Zähl-Abfrage", title: "Laufender Zählstand?", sub: "Alle Karten seit dem Mischen" });
+      if (!B.alive(my)) return; const ok = ans === rc; L.cn++; if (ok) L.co++;
+      if (M.spectator) B.push(B.S.cnt.table.recent, ok ? 1 : 0, 200);
+      if (ok) { B.toast("Zählstand stimmt: " + sg(rc), "ok", 1000); B.xp(5); }
+      else await B.ask(`<div class="eyebrow red">Zählstand verloren</div><h2>Richtig wäre ${sg(rc)}</h2><p class="dim">Deine Antwort: ${sg(ans)} · Abweichung ${sg(ans - rc)}. Zähle ab jetzt mit ${sg(rc)} weiter.</p>`, [{ label: "Weiter", v: 1, cls: "pri" }]);
+      if (!B.alive(my)) return;
+      const tray = `<div style="display:grid;place-items:center;padding:26px 0 6px">${B.trayHTML(shoe.pos, shoe.n, { lg: true })}</div>`;
+      if (M.spectator) {
+        const a = await B.askChoice({ eyebrow: "Entscheidung", title: "Silver Jack in der nächsten Runde setzen?", sub: `Dein Zählstand: ${sg(rc)}`, vis: tray, cols: "c2", options: [{ label: "Setzen", v: 1 }, { label: "Nicht setzen", v: 0 }] });
+        if (!B.alive(my)) return; const tc = rc / dl, should = tc >= 1, border = tc >= 0.8 && tc < 1.2, good = !!a === should || border;
+        B.push(B.S.cnt.table.recent, good ? 1 : 0, 200); L.sN++; if (good) L.sOk++;
+        B.toast(`${sg(rc)} bei ${nf(dl, 1)} Decks: True Count ${sg(tc, 1)} → ${should ? "setzen" : "nicht setzen"}`, good ? "ok" : "bad", 2600);
+      } else if (chkCount % 3 === 0) {
+        const a = await B.askChoice({ eyebrow: "Abfrage", title: "Wie viele Decks sind noch im Schlitten?", vis: tray, cols: "c3", options: [5.5, 5, 4.5, 4, 3.5, 3, 2.5, 2, 1.5].map((d) => ({ label: nf(d, 1), v: d })) });
+        if (!B.alive(my)) return; const good = Math.abs(a - dl) <= 0.3;
+        B.push(B.S.cnt.decks.recent, good ? 1 : 0, 200); B.toast(`Übrig sind ${nf(dl, 1)} Decks`, good ? "ok" : "bad", 1800);
+      }
+      B.save(); hold = false;
+    }
+
+    // ----- Abrechnung eines Schlittens
+    async function report(partial) {
+      const sec = (performance.now() - t0) / 1000;
+      hold = true;
+      if (M.spectator) {
+        B.save(); B.checkAch();
+        const v = await B.ask(`<div class="eyebrow">Tisch-Zählen</div><h2>${L.co} von ${L.cn} Zählständen richtig</h2><div class="grid"><div class="tile"><div class="l">Runden</div><div class="v">${L.r}</div></div><div class="tile"><div class="l">Entscheidungen</div><div class="v">${L.sOk}/${L.sN}</div></div><div class="tile"><div class="l">Zeit</div><div class="v">${B.mmss(sec)}</div></div></div>`,
+          partial ? [{ label: "Schließen", v: 0, cls: "pri" }] : [{ label: "Beenden", v: 0, cls: "ghost" }, { label: "Nächster Schlitten", v: 1, cls: "pri" }], "widem");
+        hold = false; return v;
+      }
+      const C = B.S.casino, clean = L.cn >= 3 && L.co === L.cn && L.errs.length === 0 && L.sN > 0 && L.sOk / L.sN >= 0.95;
+      C.shoes.push({ t: Date.now(), m: modeKey, r: L.r, sec: Math.round(sec), ev: +L.ev.toFixed(4), opt: +L.opt.toFixed(4), sN: L.sN, sOk: L.sOk, miss: L.miss, wrong: L.wrong, cn: L.cn, co: L.co, er: L.errs.length, ec: +L.ec.toFixed(4), res: Math.round(L.res), min });
+      if (C.shoes.length > 250) C.shoes.splice(0, C.shoes.length - 250);
+      C.rounds += L.r; C.bank = bank;
+      if (modeKey === "strict" && !partial) C.checkout = clean ? C.checkout + 1 : 0;
+      B.xp(10 + L.r); B.save(); B.checkAch();
+      const per100 = L.r ? (L.ev / L.r) * 100 : 0, h = (x) => (x / Math.max(1, L.r)) * 60 * min, eff = L.opt > 0 ? L.ev / L.opt : null;
+      const errs = L.errs.slice(0, 6).map((x) => `<tr><td>${x.h}</td><td>gegen ${x.u}</td><td>${x.did}</td><td class="neon">${x.best}</td><td class="num">−${nf(x.c * 100, 1)} %</td></tr>`).join("");
+      const v = await B.ask(`<div class="eyebrow">${partial ? "Zwischenstand" : "Schneidekarte erreicht"} · ${M.n}</div><h2>Abrechnung nach ${L.r} Runden</h2>
+        <div class="grid">
+          <div class="tile"><div class="l">Zählstand</div><div class="v ${L.cn && L.co === L.cn ? "neon" : L.cn ? "red" : ""}">${L.co}/${L.cn}</div><div class="s">Abfragen richtig</div></div>
+          <div class="tile"><div class="l">Silver Jack</div><div class="v ${L.sN && L.sOk === L.sN ? "neon" : ""}">${L.sOk}/${L.sN}</div><div class="s">${L.miss} verpasst · ${L.wrong} zu früh</div></div>
+          <div class="tile"><div class="l">Spielfehler</div><div class="v ${L.errs.length ? "red" : "neon"}">${L.errs.length}</div><div class="s">kosten ${nf(L.ec * min, 2)} €</div></div>
+          <div class="tile"><div class="l">Tempo</div><div class="v">${nf((L.r / sec) * 3600)}</div><div class="s">Runden pro Stunde</div></div>
+        </div>
+        <div class="grid">
+          <div class="tile"><div class="l">Wert deiner Entscheidungen</div><div class="v ${L.ev > 0 ? "neon" : "amber"}">${eur(h(L.ev), 2)} / h</div><div class="s">${sg(per100, 2)} Einsätze je 100 Runden</div></div>
+          <div class="tile"><div class="l">Optimum dieses Schlittens</div><div class="v">${eur(h(L.opt), 2)} / h</div><div class="s">${eff == null ? "kein Vorteil möglich" : "erreicht: " + pct(Math.max(0, eff))}</div></div>
+          <div class="tile"><div class="l">Tatsächliches Ergebnis</div><div class="v ${L.res >= 0 ? "neon" : "red"}">${L.res >= 0 ? "+" : ""}${eur(L.res)}</div><div class="s">Glück und Pech inklusive</div></div>
+        </div>
+        <p class="dim" style="font-size:13px">Der Wert deiner Entscheidungen ist exakt aus der Zusammensetzung des Schlittens berechnet, hochgerechnet auf 60 Runden pro Stunde. Er zeigt dein Können ohne Kartenglück.</p>
+        ${errs ? `<div class="tw"><table class="t"><tr><th>Hand</th><th>Bank</th><th>gespielt</th><th>richtig</th><th>Kosten</th></tr>${errs}</table></div>` : ""}
+        ${modeKey === "strict" && !partial ? `<p class="${clean ? "neon" : "dim"}">${clean ? `Sauberer Schlitten. Checkout: ${Math.min(3, C.checkout)} von 3.` : "Checkout zurück auf 0: Dafür braucht es fehlerfreie Abfragen, kein Spielfehler und mindestens 95 % richtige Setz-Entscheidungen."}</p>` : ""}`,
+        partial ? [{ label: "Schließen", v: 0, cls: "pri" }] : [{ label: "Beenden", v: 0, cls: "ghost" }, { label: "Nächster Schlitten", v: 1, cls: "pri" }], "widem");
+      hold = false; return v;
+    }
+
+    // ----- eine Hand spielen
+    function addHandEl(seat) {
+      if (seat.me) { const d = document.createElement("div"); d.className = "h1"; d.innerHTML = `<div class="hand"></div><div class="tot"></div><div class="res"></div>`; E.mh.appendChild(d); return d; }
+      const d = document.createElement("div"); d.className = "hand"; $(".hands", seat.el).appendChild(d); return d;
+    }
+    const handBox = (seat, h) => (seat.me ? $(".hand", h.el) : h.el);
+    const showTot = (seat, h) => { if (seat.me) $(".tot", h.el).textContent = B.totLabel(h.cards); };
+    async function playHand(seat, hi, up) {
+      const h = seat.hands[hi];
+      const box = seat.me ? h.el : seat.el; box.classList.add("act");
+      try {
+        if (h.cards.length === 1) { await dealTo(handBox(seat, h), h.cards); showTot(seat, h); if (h.aceSplit) return; }
+        if (!h.split && B.isBJ(h.cards)) { if (seat.me) $(".res", h.el).innerHTML = `<span class="w">BLACK JACK</span>`; return; }
+        for (;;) {
+          const t = total(h.cards); if (t.v >= 21) return;
+          const canD = B.canDoubleHand(h.cards), canP = h.cards.length === 2 && val(h.cards[0]) === val(h.cards[1]) && seat.hands.length < (seat.me ? 4 : 2);
+          const adv = B.advise(h.cards, up, canP);
+          let a;
+          if (!seat.me) { await T(ri(380, 720)); a = adv.best; if (Math.random() < 0.07 && (a === "H" || a === "S") && t.v >= 12 && t.v <= 16) a = a === "H" ? "S" : "H"; }
+          else {
+            for (;;) {
+              if (M.show) E.as.textContent = `${B.rowName(adv.cat, adv.key).replace(/ \(.*\)/, "")} gegen ${B.UPL[adv.i]}`;
+              a = live(await choose(`<button class="btn" data-o="H">Karte<small>K</small></button><button class="btn" data-o="S">Rest<small>R</small></button><button class="btn" data-o="D" ${canD ? "" : "disabled"}>Verdoppeln<small>V</small></button><button class="btn" data-o="P" ${canP ? "" : "disabled"}>Teilen<small>T</small></button>`, "", { k: "H", r: "S", v: "D", t: "P", "1": "H", "2": "S", "3": "D", "4": "P" }));
+              idle("…");
+              if (a === adv.best) break;
+              const cost = B.costOf(adv, a), txt = `${B.rowName(adv.cat, adv.key)}: ${B.describe(B.rowFor(adv.cat, adv.key))}.`;
+              if (M.show) { hold = true; await B.ask(`<div class="eyebrow amber">Besser: ${B.ACT[adv.best]}</div><h2>${B.ACT[a]} wäre hier ein Fehler</h2><p class="dim">${txt}</p><p class="dim">Er kostet im Schnitt ${nf(cost * 100, 1)} % des Einsatzes. Wähle noch einmal.</p>`, [{ label: "Verstanden", v: 1, cls: "pri" }]); hold = false; live(); continue; }
+              L.errs.push({ h: B.rowName(adv.cat, adv.key).replace(/ \(.*\)/, ""), u: B.UPL[adv.i], did: B.ACT[a], best: B.ACT[adv.best], c: cost * h.bet }); L.ec += cost * h.bet; L.ev -= cost * h.bet;
+              if (M.live) B.toast(`Fehler: ${B.ACT[adv.best]} wäre richtig (−${nf(cost * 100, 1)} %)`, "bad", 2200);
+              break;
+            }
+          }
+          if (a === "S") return;
+          if (a === "H") { await dealTo(handBox(seat, h), h.cards); showTot(seat, h); continue; }
+          if (a === "D") { h.bet *= 2; if (seat.me) bets(); await dealTo(handBox(seat, h), h.cards); showTot(seat, h); return; }
+          // Teilen
+          const c2 = h.cards.pop(); handBox(seat, h).lastElementChild.remove();
+          h.split = true; h.aceSplit = val(c2) === 1;
+          const nh = { cards: [c2], bet: 1, split: true, aceSplit: h.aceSplit, el: null };
+          nh.el = addHandEl(seat); handBox(seat, nh).innerHTML = cardHTML(c2);
+          seat.hands.splice(hi + 1, 0, nh); if (seat.me) { showTot(seat, nh); bets(); }
+          await dealTo(handBox(seat, h), h.cards); showTot(seat, h);
+          if (h.aceSplit) return;
+        }
+      } finally { box.classList.remove("act"); E.as.textContent = ""; }
+    }
+    let meSeat = null, ins = false;
+    function bets() {
+      if (!E.bets) return;
+      const main = meSeat ? meSeat.hands.reduce((a, h) => a + h.bet, 0) : 1;
+      E.bets.innerHTML = `<span class="betchip">Einsatz ${eur(main * min)}</span>${sj ? `<span class="betchip sj">Silver Jack ${eur(min)}</span>` : ""}${ins ? `<span class="betchip">Versicherung ${eur(min / 2)}</span>` : ""}`;
+    }
+
+    // ----- Hauptschleife
+    try {
+      for (;;) {
+        // neuer Schlitten
+        shoe.shuffle(); cutSaid = false; L = newLog(); t0 = performance.now(); round = 0; chkCount = 0;
+        untilCheck = M.checks ? ri(M.checks[0], M.checks[1]) : 1e9;
+        E.dh.innerHTML = ""; E.dt.textContent = ""; E.ai.innerHTML = ""; if (E.mh) E.mh.innerHTML = ""; if (E.bets) E.bets.innerHTML = "";
+        idle("Karten werden gemischt"); msg("Neuer Schlitten · Zählstand 0", "amber");
+        $(".stk", E.tray).style.height = "0%"; $(".stack", E.shoe).style.width = "0px"; $(".cut", E.shoe).style.opacity = "0"; E.shoe.classList.remove("cutout");
+        await T(500); B.shoeUpdate(E.shoe, shoe); await T(700); $(".cut", E.shoe).style.opacity = "1"; hud(); await T(600);
+
+        while (shoe.pos < shoe.cut) {
+          live();
+          if (!M.spectator && bank < min * 6) { bank = set.bankroll; B.toast("Kapital aufgebraucht. Neues Kapital: " + eur(bank), "bad", 2600); }
+          if (--untilCheck <= 0 && round > 0) { await check(); hold = false; live(); untilCheck = ri(M.checks[0], M.checks[1]); }
+          round++; ins = false; sj = false; hud();
+          const pre = { rc: shoe.rc, dl: shoe.decksLeft, tc: shoe.tc, p: shoe.pBJ() }, evS = 20 * pre.p - 1;
+          // Tisch aufbauen
+          E.dh.innerHTML = ""; E.dt.textContent = "";
+          const seats = [];
+          E.ai.innerHTML = Array.from({ length: nAI }, (_, i) => `<div class="box" data-b="${i}"><div class="nm">Box ${i + 1}</div><div class="hands"></div><div class="res"></div></div>`).join("");
+          $$(".box", E.ai).forEach((el) => { const s = { el, hands: [] }; const h = { cards: [], bet: 1, el: null }; s.hands.push(h); seats.push(s); h.el = addHandEl(s); });
+          meSeat = null;
+          if (!M.spectator) { E.mh.innerHTML = ""; meSeat = { me: true, hands: [] }; const h = { cards: [], bet: 1, el: null }; meSeat.hands.push(h); h.el = addHandEl(meSeat); seats.push(meSeat); bets(); }
+          // Setzen
+          if (!M.spectator) {
+            msg(M.timer ? "Ihre Einsätze bitte" : "Einsatz setzen");
+            if (M.show) E.as.textContent = `Zählstand ${sg(pre.rc)} bei ${nf(pre.dl, 1)} Decks → True Count ${sg(pre.tc, 1)} → Silver Jack ${pre.tc >= 1 ? "setzen" : "nicht setzen"}`;
+            live(await choose(`<button class="btn sjbtn" data-o="sj">Silver Jack 19:1<small>nicht gesetzt</small></button><button class="btn pri" data-o="deal">Geben<small>Leertaste</small></button>`, "two", { s: "sj", space: "deal", enter: "deal" }, M.timer, "deal"));
+            E.as.textContent = ""; bets(); idle("Nichts geht mehr");
+            const should = pre.tc >= 1, border = pre.tc >= 0.8 && pre.tc < 1.2;
+            L.sN++; if (sj === should || border) L.sOk++; else if (should) L.miss++; else L.wrong++;
+            if (M.live && sj !== should && !border) B.toast(should ? `Verpasst: ${sg(pre.rc)} bei ${nf(pre.dl, 1)} Decks war gut genug` : `Zu früh: ${sg(pre.rc)} bei ${nf(pre.dl, 1)} Decks reicht nicht`, "bad", 2400);
+            L.ev += (sj ? evS : 0) + D.edgeBasic; L.opt += Math.max(0, evS) + D.edgeBasic;
+          } else { idle("Zuschauen und zählen"); L.ev += 0; }
+          msg("");
+          // Austeilen
+          const dealer = [];
+          for (const s of seats) { await dealTo(handBox(s, s.hands[0]), s.hands[0].cards, true); showTot(s, s.hands[0]); }
+          await dealTo(E.dh, dealer, true); E.dt.textContent = B.totLabel(dealer);
+          for (const s of seats) { await dealTo(handBox(s, s.hands[0]), s.hands[0].cards, true); showTot(s, s.hands[0]); }
+          const up = val(dealer[0]);
+          // Versicherung
+          if (meSeat && up === 1 && !B.isBJ(meSeat.hands[0].cards)) {
+            msg("Versicherung?");
+            const a = live(await choose(`<button class="btn" data-o="n">Nein<small>N</small></button><button class="btn" data-o="y">Versichern<small>J</small></button>`, "two", { n: "n", j: "y", space: "n" }, M.timer ? 5000 : 0, "n"));
+            idle("…"); msg("");
+            if (a === "y") {
+              if (M.show) { hold = true; await B.ask(`<div class="eyebrow amber">Regel: nie</div><h2>Die Versicherung verliert auf Dauer</h2><p class="dim">Sie kostet im Schnitt ${nf(-D.insuranceEV * 100, 1)} % des Versicherungseinsatzes. Es geht ohne weiter.</p>`, [{ label: "Verstanden", v: 1, cls: "pri" }]); hold = false; live(); }
+              else { ins = true; bets(); const c = -D.insuranceEV * 0.5; L.errs.push({ h: "Versicherung", u: "A", did: "genommen", best: "nie", c }); L.ec += c; L.ev -= c; if (M.live) B.toast("Fehler: Versicherung nie nehmen", "bad", 2000); }
+            }
+          }
+          // Boxen der Reihe nach
+          for (const s of seats) for (let hi = 0; hi < s.hands.length; hi++) await playHand(s, hi, up);
+          idle("Bank zieht");
+          // Bank
+          await T(350); await dealTo(E.dh, dealer); E.dt.textContent = B.totLabel(dealer);
+          const dbj = B.isBJ(dealer);
+          const anyLive = seats.some((s) => s.hands.some((h) => total(h.cards).v <= 21 && !(!h.split && B.isBJ(h.cards))));
+          if (!dbj && anyLive) while (total(dealer).v < 17) { await dealTo(E.dh, dealer); E.dt.textContent = B.totLabel(dealer); }
+          const dv = total(dealer).v;
+          if (dbj) E.dt.textContent = "BLACK JACK";
+          // Abrechnen
+          let net = 0;
+          for (const s of seats) for (const h of s.hands) {
+            const tv = total(h.cards).v, pbj = !h.split && B.isBJ(h.cards);
+            const r = pbj ? (dbj ? 0 : 1.5) : tv > 21 || dbj ? -h.bet : dv > 21 || tv > dv ? h.bet : tv < dv ? -h.bet : 0;
+            const cls = r > 0 ? "w" : r < 0 ? "l" : "p";
+            if (s.me) { net += r; $(".res", h.el).innerHTML = `<span class="${cls}">${pbj && r > 0 ? "BLACK JACK " : ""}${r > 0 ? "+" + eur(r * min) : r < 0 ? eur(r * min) : "unentschieden"}</span>`; }
+            else $(".res", s.el).innerHTML = `<span class="${cls}">${r > 0 ? "gewinnt" : r < 0 ? "verliert" : "gleich"}</span>`;
+          }
+          if (meSeat) {
+            let side = 0; if (sj) { side = dbj ? 19 : -1; if (dbj) L.sideWon++; }
+            const insR = ins ? (dbj ? 1 : -0.5) : 0, tot = (net + side + insR) * min;
+            bank += tot; L.res += tot;
+            msg(dbj ? (sj ? `Bank Black Jack · Silver Jack +${eur(19 * min)}` : "Bank Black Jack") : (dv > 21 ? "Bank überkauft · " : `Bank ${dv} · `) + (tot > 0 ? "+" : "") + eur(tot) + (sj ? " (Silver Jack verloren)" : ""), tot > 0 ? "neon" : "");
+          } else msg(dbj ? "Bank Black Jack" : dv > 21 ? "Bank überkauft" : "Bank " + dv);
+          L.r++; hud();
+          if (M.show && meSeat) live(await choose(`<button class="btn pri" data-o="go">Nächste Runde<small>Leertaste</small></button>`, "one", { space: "go", enter: "go" }));
+          else await T(M.spectator ? 1100 : 1500);
+          trayUpd(); E.dh.innerHTML = ""; E.dt.textContent = ""; E.ai.innerHTML = ""; if (E.mh) E.mh.innerHTML = ""; if (E.bets) E.bets.innerHTML = ""; msg("");
+          await T(250);
+        }
+        idle("Schlitten zu Ende"); msg("Schneidekarte erreicht · es wird gemischt", "amber"); await T(900);
+        const again = await report(false); hold = false;
+        if (!B.alive(my)) return;
+        if (!again) return done();
+      }
+    } catch (e) { if (e !== STOP) throw e; }
+  }
+
+  B.views.casino = { render(root, sub) { if (sub && MODES[sub]) play(root, sub, () => setup(root)); else setup(root); } };
+})();
+
+/* Profil: Rang, Kennzahlen, Verlauf, Erfolge, festgelegte Methode, Einstellungen, Daten. */
+(function () {
+  "use strict";
+  const B = window.BJ, D = B.DATA;
+  const { $, nf, eur, pct, sg } = B;
+
+  function rankPanel() {
+    const r = B.rankInfo(), nx = B.RANKS[r.i + 1];
+    let prog = 0, txt = "";
+    if (r.i === 0) { prog = r.rounds / 100; txt = `${r.rounds} von 100 Runden unter Einsatzbedingungen`; }
+    else if (r.i < 3) { prog = r.i === 1 ? 0.2 : 0.5; txt = r.i === 1 ? "Nächster Rang: fehlerfreie Basisstrategie" : "Nächster Rang: Silver Jack bei gutem Zählstand setzen"; }
+    else if (nx) { prog = B.clamp(r.eff / r.next, 0, 1); txt = `${pct(Math.max(0, r.eff))} des Optimums · nächster Rang ab ${pct(r.next)}`; }
+    else { prog = 1; txt = `${pct(r.eff)} des Optimums`; }
+    return `<div class="pn hud col"><div class="rank"><div class="badge">${r.rank.s}</div><div class="col sp" style="gap:4px"><div class="eyebrow">Rang</div><h1>${r.rank.n}</h1><p class="dim">${r.rank.d}</p></div></div>
+      <div class="bar"><i style="width:${prog * 100}%"></i></div><p class="dim" style="font-size:13px">${txt}${nx ? " · danach: " + nx.n : ""}</p>
+      <div class="grid"><div class="tile"><div class="l">Erwarteter Stundenlohn</div><div class="v ${r.hourly > 0 ? "neon" : r.rounds ? "amber" : ""}">${r.rounds ? eur(r.hourly, 2) : "–"}</div><div class="s">bei ${eur(B.S.set.minBet)} Minimum, 60 Runden/h</div></div>
+      <div class="tile"><div class="l">Optimum dieser Schlitten</div><div class="v">${r.rounds ? eur(r.optHourly, 2) : "–"}</div><div class="s">fehlerfrei erreichbar</div></div>
+      <div class="tile"><div class="l">Je 100 Runden</div><div class="v">${r.rounds ? sg(r.per100, 2) : "–"}</div><div class="s">Einsätze, aus ${nf(r.rounds)} Runden</div></div>
+      <div class="tile"><div class="l">Dein Tempo</div><div class="v">${r.rph ? nf(r.rph) : "–"}</div><div class="s">Runden pro Stunde</div></div></div>
+      <p class="mute" style="font-size:12.5px">Der Stundenlohn ist der rechnerische Wert deiner Entscheidungen in den letzten bis zu 1.500 Runden im Modus Einsatz. Kartenglück ist herausgerechnet.</p></div>`;
+  }
+  function activity() {
+    const v = [], d = new Date(); d.setDate(d.getDate() - 13);
+    for (let i = 0; i < 14; i++) { const k = B.dayKey(d), s = B.S.days[k] ? B.S.days[k].s : 0; v.push({ v: s / 60, l: d.getDate(), c: s / 60 >= B.S.set.goal ? "#3dffa8" : "#1fbf78", o: s ? 0.95 : 0.2 }); d.setDate(d.getDate() + 1); }
+    const tot = Object.values(B.S.days).reduce((a, x) => a + x.s, 0);
+    return `<div class="pn col"><div class="row"><h3 class="sp">Trainingsminuten · 14 Tage</h3><span class="chip num">Serie ${B.streak()} Tage</span><span class="chip num">gesamt ${nf(tot / 3600, 1)} h</span></div>${B.bars(v, { max: B.S.set.goal, label: "Trainingsminuten pro Tag" })}</div>`;
+  }
+  function skills() {
+    const S = B.S, C = S.cnt, sk = (l, v, sub, bar) => `<div class="col" style="gap:4px"><div class="row nw"><b class="sp" style="font:600 14px var(--f-disp)">${l}</b><span class="num dim">${v}</span></div><div class="bar cy"><i style="width:${B.clamp(bar, 0, 1) * 100}%"></i></div><span class="mute" style="font-size:12.5px">${sub}</span></div>`;
+    const a = (arr, n) => (arr.length ? B.acc(arr, n) : 0);
+    const med = B.median(C.single.rt.slice(-40));
+    const sh = S.casino.shoes.filter((x) => x.m !== "guided").slice(-10), cn = sh.reduce((x, y) => x + y.cn, 0), co = sh.reduce((x, y) => x + y.co, 0), sN = sh.reduce((x, y) => x + y.sN, 0), sOk = sh.reduce((x, y) => x + y.sOk, 0);
+    return `<div class="pn col"><h3>Fähigkeiten</h3><div class="grid two">
+      ${sk("Basisstrategie", S.strat.recent.length ? pct(a(S.strat.recent, 100)) : "–", `${S.strat.recent.length} Drill-Fragen · Ziel 95 %`, a(S.strat.recent, 100))}
+      ${sk("Zählwerte (Reflex)", C.single.recent.length ? nf(med / 1000, 2) + " s" : "–", `Trefferquote ${C.single.recent.length ? pct(a(C.single.recent, 50)) : "–"} · Ziel unter 1 s`, med ? B.clamp(1000 / med, 0, 1) * a(C.single.recent, 50) : 0)}
+      ${sk("Laufender Zählstand", C.run.recent.length ? pct(a(C.run.recent, 50)) : "–", `${nf(C.run.cards)} Karten gezählt · bestes Tempo ${C.run.best ? nf(C.run.best / 1000, 2) + " s" : "–"}`, a(C.run.recent, 50))}
+      ${sk("Tempo-Test (1 Deck)", C.deck.best ? nf(C.deck.best, 1) + " s" : "–", "Ziel: unter 45 s, dann unter 30 s", C.deck.best ? B.clamp(30 / C.deck.best, 0, 1) : 0)}
+      ${sk("Decks schätzen", C.decks.recent.length ? pct(a(C.decks.recent, 30)) : "–", "auf ein halbes Deck genau", a(C.decks.recent, 30))}
+      ${sk("Setz-Entscheidung", C.tc.recent.length ? pct(a(C.tc.recent, 30)) : "–", "Zählstand gegen verbleibende Decks", a(C.tc.recent, 30))}
+      ${sk("Zählstand am Tisch", cn ? `${co}/${cn}` : "–", "Abfragen in den letzten 10 Schlitten", cn ? co / cn : 0)}
+      ${sk("Silver Jack am Tisch", sN ? pct(sOk / sN) : "–", "richtige Setz-Entscheidungen, letzte 10 Schlitten", sN ? sOk / sN : 0)}</div></div>`;
+  }
+  function shoes() {
+    const sh = B.S.casino.shoes.filter((x) => x.m !== "guided").slice(-24);
+    if (!sh.length) return `<div class="pn col"><h3>Schlitten-Verlauf</h3><p class="dim">Noch kein Schlitten gespielt. Im Casino-Bereich geht es los.</p></div>`;
+    const v = sh.map((x) => ({ v: (x.ev / Math.max(1, x.r)) * 60 * x.min, c: x.m === "strict" ? (x.ev > 0 ? "#3dffa8" : "#ff5f77") : "#45dcff", o: 0.9 }));
+    const rows = sh.slice(-8).reverse().map((x) => `<tr><td>${new Date(x.t).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })}</td><td>${x.m === "strict" ? "Einsatz" : "Training"}</td><td>${x.r}</td><td>${x.co}/${x.cn}</td><td>${x.sOk}/${x.sN}</td><td>${x.er}</td><td class="${x.ev > 0 ? "neon" : ""}">${eur((x.ev / Math.max(1, x.r)) * 60 * x.min, 2)}</td><td class="${x.res >= 0 ? "neon" : "red"}">${x.res >= 0 ? "+" : ""}${eur(x.res)}</td></tr>`).join("");
+    return `<div class="pn col"><h3>Schlitten-Verlauf · Wert deiner Entscheidungen in € pro Stunde</h3>${B.bars(v, { h: 110, label: "Erwarteter Stundenlohn je Schlitten" })}
+      <div class="legend"><span><i style="background:#3dffa8"></i>Einsatz, im Plus</span><span><i style="background:#ff5f77"></i>Einsatz, im Minus</span><span><i style="background:#45dcff"></i>Training</span></div>
+      <div class="tw"><table class="t"><tr><th>Tag</th><th>Modus</th><th>Runden</th><th>Zählstand</th><th>Silver Jack</th><th>Fehler</th><th>€/h</th><th>Ergebnis</th></tr>${rows}</table></div></div>`;
+  }
+  const METHOD = `<div class="pn col"><h3>Die festgelegte Methode</h3><div class="prose"><ul>
+      <li><b>Hauptspiel:</b> Basisstrategie, immer das Tischminimum. Versicherung nie.</li>
+      <li><b>Ass-Zehn-Count:</b> 2 bis 9 = +1 · Zehner und Bilder = −1 · Ass = −4.</li>
+      <li><b>Silver Jack (19:1):</b> setzen, wenn der Zählstand mindestens so groß ist wie die Zahl der verbleibenden Decks.</li>
+      <li>Kein Spreizen, kein zweiter Zählstand, kein Gold oder Super Jack.</li></ul>
+      <p>Rechnerisch bringt das bei fehlerfreiem Spiel und Schneidekarte bei 67 % rund <b>+2,5 Mindesteinsätze je 100 Runden</b> (Silver Jack +3,2, Hauptspiel −0,7).</p></div>
+      <div class="note">Das gilt nur an einem Schlitten, der bis zur Schneidekarte gespielt wird, und nur wenn Silver Jack am Tisch angeboten wird. An einer Mischmaschine, die nach jeder Runde mischt, verliert jede Wette. Die Schwankung ist hoch, und die Spielbank kann Hausverbot erteilen.</div>
+      <div class="note">Nicht allein am Tisch spielen, solange ungeklärt ist, ob die Bank ihre zweite Karte auch dann zieht, wenn alle Boxen überkauft sind. Man überkauft sich vor allem gegen starke Bankkarten, also genau dann, wenn ein Bank-Black-Jack möglich wäre. Zieht die Bank dann nicht, bringt Silver Jack allein am Tisch −7,4 je 100 Runden (bei Rückgabe des Einsatzes −1,4), zu zweit +0,2, zu dritt +2,4, zu viert +3,0. Prüfen: zuschauen, ob der Dealer bei gesetzter Silver-Jack- oder Bust-Wette noch zieht, wenn alle überkauft sind, oder den Tischchef fragen. Der Trainer nimmt an, dass die Bank immer zieht.</div></div>
+    <div class="pn col"><h3>Mit mehr Aufwand möglich</h3><div class="tw"><table class="t"><tr><th>Erweiterung</th><th>Zusatz je 100 Runden</th><th>Preis</th></tr>
+      <tr><td>Hauptwette mit demselben Zählstand spreizen (1–8 ab +3)</td><td>+0,6</td><td>1,5-fache Schwankung, auffällig</td></tr>
+      <tr><td>Zweiter Zählstand (Hi-Lo) plus 20 Spielabweichungen</td><td>+0,4</td><td>doppelte Fehlerquellen</td></tr>
+      <tr><td>Gold Jack (77:1) ab True Count +2</td><td>+2,6</td><td>braucht deutlich mehr Kapital</td></tr>
+      <tr><td>Super Jack (300:1) ab True Count +2,75</td><td>+1,8</td><td>sehr seltene Treffer, hohes Pleite-Risiko</td></tr>
+      <tr><td>Feinere Ass-Gewichtung (−7 statt −4)</td><td>+0,1</td><td>schwerer zu rechnen</td></tr>
+      <tr><td>Tisch mit tieferer Schneidekarte (75 %)</td><td>+0,6</td><td>Tischwahl</td></tr>
+      <tr><td>Mehrere Personen setzen dieselbe Wette</td><td>mal Personenzahl</td><td>Absprache, höheres Hausverbots-Risiko</td></tr></table></div></div>`;
+
+  function settings() {
+    const s = B.S.set, row = (l, key, opts) => `<div class="setrow"><b>${l}</b><div class="seg2">${opts.map((o) => `<button class="chip ${s[key] === o[0] ? "on" : ""}" data-s="${key}" data-v="${o[0]}">${o[1]}</button>`).join("")}</div></div>`;
+    return `<div class="pn"><h3 style="margin-bottom:6px">Einstellungen</h3>
+      ${row("Tagesziel", "goal", [[10, "10 min"], [20, "20 min"], [40, "40 min"], [60, "60 min"]])}
+      ${row("Tischminimum", "minBet", [[5, "5 €"], [10, "10 €"], [25, "25 €"]])}
+      ${row("Startkapital", "bankroll", [[2000, "2.000 €"], [5000, "5.000 €"], [15000, "15.000 €"]])}
+      ${row("Schneidekarte bei", "pen", [[50, "50 %"], [67, "67 %"], [75, "75 %"]])}
+      <div class="setrow"><b>Kapital am Tisch</b><div class="row"><span class="num">${eur(B.S.casino.bank)}</span><button class="btn sm ghost" data-a="bank">Auf Startkapital setzen</button></div></div>
+      <div class="setrow"><b>Speicherort</b><span class="dim" style="font-size:13.5px">${B.HOSTED ? (B.cloudState === "ok" ? "Dieses Gerät und dein GitHub-Konto (" + B.esc(B.ghUser() || "") + ")" : B.cloudState === "err" ? "Keine Verbindung zu GitHub: nur dieses Gerät, Abgleich folgt" : "Nur dieses Gerät") : B.cloudState === "ok" ? "Dieses Gerät und dein Claude-Konto (geräteübergreifend)" : "Nur dieses Gerät"}</span></div>
+      ${B.HOSTED ? `<div class="setrow"><b>Konto</b><div class="row"><span class="dim" style="font-size:13.5px">${B.cloudAt ? "zuletzt abgeglichen " + new Date(B.cloudAt).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : ""}</span><button class="btn sm ghost" data-a="out">Abmelden</button></div></div>` : ""}</div>
+      <div class="pn col"><h3>Fortschritt übertragen</h3><p class="dim" style="font-size:13.5px">Kopiere den Code und füge ihn auf dem anderen Gerät hier ein.</p>
+      <textarea class="code" id="exp" aria-label="Fortschritts-Code" spellcheck="false"></textarea>
+      <div class="row"><button class="btn sm" data-a="exp">Code erzeugen und kopieren</button><button class="btn sm" data-a="imp">Eingefügten Code laden</button><div class="sp"></div><button class="btn sm bad" data-a="reset">Alles zurücksetzen</button></div></div>`;
+  }
+
+  function render(root) {
+    B.stopAll();
+    const got = B.ACH.filter((a) => B.S.ach[a.id]).length;
+    root.innerHTML = `<div class="wrap"><div><div class="eyebrow">Profil</div><h1>Dein Fortschritt</h1></div>
+      ${rankPanel()}${activity()}${skills()}${shoes()}
+      <div class="pn col"><div class="row"><h3 class="sp">Erfolge</h3><span class="chip num">${got}/${B.ACH.length}</span></div><div class="ach">${B.ACH.map((a) => `<div class="${B.S.ach[a.id] ? "got" : ""}"><b>${a.n}</b>${a.d}</div>`).join("")}</div></div>
+      ${METHOD}${B.warnStrip()}${settings()}
+      <p class="mute" style="font-size:12px;text-align:center">Silver Jack Trainer · Stand ${B.BUILD || "lokal"} · Regeln: Merkur-Blatt 410.D.036-10/25</p></div>`;
+    root.onclick = async (e) => {
+      const s = e.target.closest("[data-s]"), a = e.target.closest("[data-a]");
+      if (s) { B.S.set[s.dataset.s] = +s.dataset.v; B.save(); const y = root.scrollTop; render(root); root.scrollTop = y; return; }
+      if (!a) return;
+      const ta = $("#exp", root);
+      if (a.dataset.a === "exp") {
+        ta.value = JSON.stringify(B.S); ta.select();
+        try { await navigator.clipboard.writeText(ta.value); B.toast("Code kopiert", "ok"); } catch (err) { B.toast("Code markiert: jetzt kopieren", "info"); }
+      } else if (a.dataset.a === "imp") {
+        try { B.importState(ta.value.trim()); B.toast("Fortschritt geladen", "ok"); render(root); } catch (err) { B.toast("Der Code ist nicht lesbar. Bitte vollständig einfügen.", "bad", 2600); }
+      } else if (a.dataset.a === "out") { B.signOut();
+      } else if (a.dataset.a === "bank") { B.S.casino.bank = B.S.set.bankroll; B.save(); render(root); }
+      else if (a.dataset.a === "reset") {
+        const ok = await B.ask(`<h2>Wirklich alles zurücksetzen?</h2><p class="dim">Lektionen, Statistiken, Rang und Erfolge werden gelöscht. Das lässt sich nicht rückgängig machen.</p>`, [{ label: "Abbrechen", v: 0, cls: "ghost" }, { label: "Zurücksetzen", v: 1, cls: "bad" }]);
+        if (ok) { B.resetAll(); render(root); B.toast("Zurückgesetzt", "info"); }
+      }
+    };
+  }
+  B.views.profil = { render };
+})();
+
+/* Start: Lernpfad, Tagesziel, naechster Schritt. Dazu Navigation zwischen den Bereichen. */
+(function () {
+  "use strict";
+  const B = window.BJ;
+  const { $, $$, nf, pct } = B;
+  const TABS = ["start", "akademie", "zaehlen", "casino", "profil"];
+  let cur = "start";
+
+  function path() {
+    const S = B.S, C = S.cnt, L = S.lessons, a = (arr, n) => (arr.length >= n ? B.acc(arr, n) : 0);
+    const sh = S.casino.shoes;
+    return [
+      { t: "Ziel und Kartenwerte", s: "Akademie · Lektion 1", done: !!L.a1, go: ["akademie", "a1"] },
+      { t: "Ablauf und Regeln der Bank", s: "Akademie · Lektion 2", done: !!L.a2, go: ["akademie", "a2"] },
+      { t: "Deine Aktionen", s: "Akademie · Lektion 3", done: !!L.a3, go: ["akademie", "a3"] },
+      { t: "Basisstrategie: harte Hände", s: "Akademie · Lektion 4", done: !!L.a4, go: ["akademie", "a4"] },
+      { t: "Weiche Hände und Paare", s: "Akademie · Lektion 5", done: !!L.a5, go: ["akademie", "a5"] },
+      { t: "Strategie-Drill", s: "Ziel: 95 % über 100 Fragen", done: a(S.strat.recent, 100) >= 0.95, go: ["akademie", "drill"], st: S.strat.recent.length ? pct(B.acc(S.strat.recent, 100)) : "" },
+      { t: "Silver Jack und der Zählstand", s: "Akademie · Lektion 6", done: !!L.a6, go: ["akademie", "a6"] },
+      { t: "Der Ass-Zehn-Count", s: "Zählen · Lektion", done: !!L.z1, go: ["zaehlen", "z1"] },
+      { t: "Einzelkarten", s: "Ziel: 95 % bei unter 1,2 s", done: a(C.single.recent, 40) >= 0.95 && B.median(C.single.rt.slice(-40)) <= 1200, go: ["zaehlen", "single"] },
+      { t: "Deck-Lauf", s: "Ziel: 500 Karten, 90 % der Abfragen richtig", done: C.run.cards >= 500 && a(C.run.recent, 15) >= 0.9, go: ["zaehlen", "run"], st: C.run.cards ? nf(C.run.cards) + " Karten" : "" },
+      { t: "Tempo-Test", s: "Ziel: ein Deck fehlerfrei unter 45 s", done: C.deck.best > 0 && C.deck.best <= 45, go: ["zaehlen", "tempo"], st: C.deck.best ? nf(C.deck.best, 1) + " s" : "" },
+      { t: "Setzen oder nicht", s: "Ziel: 90 % bei 30 Entscheidungen", done: a(C.tc.recent, 30) >= 0.9, go: ["zaehlen", "bet"] },
+      { t: "Tisch-Zählen", s: "Ziel: 90 % der Abfragen am vollen Tisch", done: a(C.table.recent, 12) >= 0.9, go: ["casino", "spectator"] },
+      { t: "Casino: Training", s: "Ein Schlitten mit mindestens 80 % richtigen Zählständen", done: sh.some((x) => x.m !== "guided" && x.cn >= 3 && x.co / x.cn >= 0.8), go: ["casino"] },
+      { t: "Casino: Einsatz und Checkout", s: "Drei saubere Schlitten in Folge", done: S.casino.checkout >= 3, go: ["casino"], st: S.casino.checkout ? Math.min(3, S.casino.checkout) + "/3" : "" },
+    ];
+  }
+
+  function home(root) {
+    B.stopAll();
+    const P = path(), nextI = P.findIndex((x) => !x.done), nx = nextI < 0 ? null : P[nextI];
+    const d = B.S.days[B.dayKey()], mins = d ? d.s / 60 : 0, goal = B.S.set.goal, r = B.rankInfo(), done = P.filter((x) => x.done).length;
+    root.innerHTML = `<div class="wrap"><div><div class="eyebrow">Silver Jack Trainer</div><h1>${done === 0 ? "Von null zum Kartenzähler" : nextI < 0 ? "Einsatzbereit" : "Weiter im Lernpfad"}</h1>
+        <p class="dim">Erst die Regeln, dann die Strategie, dann der Zählstand, zuletzt alles zusammen am Tisch.</p></div>
+      <div class="grid two">
+        <div class="pn hud row nw" style="gap:16px">${B.ring(mins / goal, nf(Math.floor(mins)) + "′")}<div class="col" style="gap:3px"><div class="eyebrow">Heute</div><b style="font:600 17px var(--f-disp)">${nf(Math.floor(mins))} von ${goal} Minuten</b><span class="dim" style="font-size:13.5px">Serie: ${B.streak()} ${B.streak() === 1 ? "Tag" : "Tage"} · Lernpfad ${done}/${P.length}</span></div></div>
+        <button class="pn row nw" data-go="profil" style="gap:14px;text-align:left;color:inherit"><div class="rank"><div class="badge" style="width:58px;height:66px;font-size:21px">${r.rank.s}</div></div><div class="col" style="gap:3px"><div class="eyebrow">Rang</div><b style="font:600 17px var(--f-disp)">${r.rank.n}</b><span class="dim" style="font-size:13.5px">${r.rounds >= 100 ? "Erwarteter Stundenlohn " + B.eur(r.hourly, 2) : r.rank.d}</span></div></button>
+      </div>
+      ${B.warnStrip()}
+      ${nx ? `<div class="pn hud col"><div class="eyebrow">Nächster Schritt · ${nextI + 1} von ${P.length}</div><h2>${nx.t}</h2><p class="dim">${nx.s}</p><button class="btn pri big wide" data-p="${nextI}">Jetzt starten</button></div>`
+        : `<div class="pn hud col"><div class="eyebrow">Lernpfad abgeschlossen</div><h2>Checkout bestanden</h2><p class="dim">Halte das Niveau: täglich ein Schlitten unter Einsatzbedingungen und ein Deck-Lauf.</p><button class="btn pri big wide" data-go="casino">An den Tisch</button></div>`}
+      <div class="eyebrow">Lernpfad</div>
+      <div class="list">${P.map((x, i) => `<button class="item ${x.done ? "done" : ""} ${i === nextI ? "next" : ""}" data-p="${i}"><div class="ic">${x.done ? "✓" : i + 1}</div><div class="tx"><b>${x.t}</b><span>${x.s}</span></div><div class="st">${x.st || ""}</div></button>`).join("")}</div>
+      <p class="mute" style="font-size:12.5px">Die Reihenfolge ist eine Empfehlung. Du kannst jeden Schritt jederzeit öffnen.</p></div>`;
+    root.onclick = (e) => {
+      const p = e.target.closest("[data-p]"), g = e.target.closest("[data-go]");
+      if (p) { const x = P[+p.dataset.p]; B.go(x.go[0], x.go[1]); } else if (g) B.go(g.dataset.go);
+    };
+  }
+  B.views.start = { render: home };
+
+  B.go = function (tab, sub) {
+    B.stopAll();
+    const root = $("#view");
+    $("#nav").classList.remove("hide"); root.classList.remove("fit"); root.onclick = null;
+    cur = TABS.includes(tab) ? tab : "start";
+    $$("#nav button").forEach((b) => { const on = b.dataset.tab === cur; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+    try { if (location.hash !== "#" + cur) history.replaceState(null, "", "#" + cur); } catch (e) { /* in manchen Rahmen gesperrt */ }
+    root.scrollTop = 0;
+    B.views[cur].render(root, sub);
+  };
+  B.refresh = () => { if (!B.active) B.go(cur); };
+
+  // ---------- Anmeldeschranke der gehosteten Fassung
+  function gate(note) {
+    B.stopAll();
+    const root = $("#view"); $("#nav").classList.add("hide"); root.classList.remove("fit");
+    root.innerHTML = `<div class="wrap" style="max-width:480px;padding-top:6vh"><div><div class="eyebrow">Silver Jack Trainer</div><h1>Anmelden</h1>
+        <p class="dim">Dein Fortschritt liegt als private Datei in deinem GitHub-Konto. Auf jedem Gerät meldest du dich einmal mit einem Zugriffstoken an.</p></div>
+      ${note ? `<div class="fb bad">${note}</div>` : ""}
+      <div class="pn hud col"><label class="eyebrow" for="ghtok">GitHub-Zugriffstoken</label>
+        <input id="ghtok" class="sel" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ghp_…" style="width:100%">
+        <button class="btn pri big wide" data-a="in">Anmelden</button><div id="gmsg" class="dim" style="font-size:13px;min-height:18px"></div></div>
+      <div class="pn col"><h3>Token einmalig erzeugen</h3><div class="prose" style="font-size:14px"><ul>
+        <li>Öffne <a href="https://github.com/settings/tokens/new?scopes=gist&description=Silver%20Jack%20Trainer" target="_blank" rel="noopener" class="neon">github.com → neues Token</a>.</li>
+        <li>Nur das Recht <b>gist</b> anhaken, Ablauf nach Wunsch, dann „Generate token“.</li>
+        <li>Das Token hier einfügen. Es bleibt nur im Speicher dieses Browsers.</li></ul></div></div></div>`;
+    const go = async () => {
+      const inp = $("#ghtok", root), msg = $("#gmsg", root), t = inp.value.trim();
+      if (!t) { msg.textContent = "Bitte das Token einfügen."; return; }
+      msg.textContent = "Prüfe Token …";
+      try { const u = await B.ghLogin(t); B.toast("Angemeldet als " + u, "ok"); $("#nav").classList.remove("hide"); start(); }
+      catch (e) { msg.textContent = e.status === 401 ? "Das Token wird von GitHub nicht akzeptiert." : e.status === 403 || e.status === 404 ? "Dem Token fehlt das Recht „gist“." : "Keine Verbindung zu GitHub. Bitte später erneut versuchen."; }
+    };
+    root.onclick = (e) => { if (e.target.closest('[data-a="in"]')) go(); };
+    $("#ghtok", root).addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+  }
+  B.onAuthFail = () => gate("Die Anmeldung ist abgelaufen oder wurde widerrufen. Bitte neu anmelden.");
+  B.signOut = () => { B.ghLogout(); gate("Abgemeldet. Der Fortschritt bleibt in deinem GitHub-Konto gespeichert."); };
+  function start() {
+    const h = location.hash.slice(1);
+    B.go(TABS.includes(h) ? h : "start");
+    B.initCloud();
+  }
+
+  function boot() {
+    $("#nav").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) B.go(b.dataset.tab); });
+    window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (TABS.includes(h) && h !== cur) B.go(h); });
+    window.addEventListener("pagehide", () => B.save());
+    if (B.HOSTED && !B.ghHasToken()) return gate();
+    start();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+})();
+
+</script>
+</body>
+</html>
